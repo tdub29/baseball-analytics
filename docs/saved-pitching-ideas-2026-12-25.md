@@ -1,0 +1,25 @@
+# Pitching and scouting ideas from saved posts, 2026-12-25
+
+None of these has been tested here. Numbers are the authors' claims unless stated. Any of them that becomes a model or a shown score goes through the predictive-modeling review first.
+
+## Testable with public Statcast data
+
+1. **Movement the spin does not explain.** Predict movement from velocity, spin rate and spin axis, then keep actual minus predicted. Large leftovers suggest seam-shifted wake. Examples: [Brad Keller's sinker](https://x.com/georgerlewis/status/2105073571232145490) and [Jake Irvin's sweeper](https://x.com/georgerlewis/status/2105085481956577643). No code was shared.
+2. **Two fastballs that look alike and split.** [Magnus Mirroring](https://ericniesen.substack.com/p/magnus-mirroring-the-high-value-fastball) lists 293 pitchers whose four-seamer and sinker spin axes are within 5 degrees but finish about 9.2 inches apart (median). The sample was chosen for that trait, and four-seam whiff rate did not improve across it. Screen: axis gap under 5 degrees, then rank by movement gap.
+3. **Repeating the main pitch.** [xwOBA_enjoyer](https://x.com/i/status/2090568295271305532) finds that, with two strikes, a pitcher's primary pitch has a much better run value per 100 when thrown right after itself than after a different pitch. Compare within pitcher and count first: pitchers repeat a pitch when it is already working, which could create the whole effect.
+4. **Hitter power zones.** [@MNewell_11](https://x.com/MNewell_11/status/2121645694469747126) maps where each hitter does damage, then grades pitchers on avoiding those spots. Shrink small samples toward the league map.
+5. **Pitch efficiency.** [eephus](https://x.com/ARKNDJL/status/2106078141546475530) compares pitches per inning and per at-bat with league average for pitchers and hitters.
+
+## Baseline to beat
+
+**Strikeouts minus walks per batter faced.** [Tangotiger](https://x.com/tangotiger/status/2110376629155545547) notes that heavy modeling barely improves on it. Report every pitcher projection as its gain over this number on held-out seasons.
+
+## Needs video
+
+- **Pitch tipping.** [Trevor Megill, by @BenjaminKite__](https://x.com/BenjaminKite__/status/2121631986066338034): the model called 60% of pitches with 90% or more confidence and was right on 91% of those, one second before peak leg lift, from glove and hand position. [Mason Miller](https://x.com/BenjaminKite__/status/2121037800006922440): glove depth plus posture raised slider or fastball calls from 56% to 73%. Neither post says how it was validated. Before believing a result like this, hold out whole games, compare with always guessing the most common pitch, and report coverage next to accuracy.
+- **Camera calibration.** [@tomdoyo](https://x.com/tomdoyo/status/2111894593604046857) measures backstop, base paths and home circle from satellite images, which gives reference points of known size in broadcast video.
+- **Showing a pose model.** [@903124S](https://x.com/903124S/status/2136094053376934216) colors each joint on the body by how much it matters, in place of a bar chart.
+
+## Command measured from intent
+
+A [free-throw study](https://doi.org/10.1038/s41598-026-78848-w) builds an accuracy metric from 20,000+ tracked shots, [per Luke Blomm](https://x.com/LukeBlomm/status/2121715334583652515). Free throws have a known target, which pitches do not. The paper has not been read yet; the fetch failed.
