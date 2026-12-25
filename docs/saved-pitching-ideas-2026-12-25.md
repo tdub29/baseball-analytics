@@ -14,6 +14,13 @@ None of these has been tested here. Numbers are the authors' claims unless state
 
 **Strikeouts minus walks per batter faced.** [Tangotiger](https://x.com/tangotiger/status/2110376629155545547) notes that heavy modeling barely improves on it. Report every pitcher projection as its gain over this number on held-out seasons.
 
+## Do not label a pitcher from pitch shapes alone
+
+[ThornesThrows](https://x.com/ThornesThrows/status/1965048354670625082) lists 13 body and grip factors behind "pronator" and "supinator" labels, from torso lean and arm slot to thumb placement. Two uses:
+
+- Say "supination-biased arsenal", which movement data can show, not "supinator", which it cannot.
+- Do not compare the label across seasons without arm slot. Losing 10 degrees of torso lean can make a pitcher look like the other type, and low-level pitchers change with velocity and slot. This matters for transfer-portal scoring.
+
 ## Needs video
 
 - **Pitch tipping.** [Trevor Megill, by @BenjaminKite__](https://x.com/BenjaminKite__/status/2121631986066338034): the model called 60% of pitches with 90% or more confidence and was right on 91% of those, one second before peak leg lift, from glove and hand position. [Mason Miller](https://x.com/BenjaminKite__/status/2121037800006922440): glove depth plus posture raised slider or fastball calls from 56% to 73%. Neither post says how it was validated. Before believing a result like this, hold out whole games, compare with always guessing the most common pitch, and report coverage next to accuracy.
