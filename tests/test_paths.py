@@ -23,3 +23,23 @@ def test_root_is_repo_root(mod):
 def test_cli_finds_its_scripts():
     assert (cli.ROOT / "scripts" / "init_db.py").exists()
     assert (cli.ROOT / "scripts" / "import_excel.py").exists()
+
+
+def test_trackman_defaults_point_at_the_apps(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(trackman, "Resolver", lambda con: None)
+    monkeypatch.setattr(trackman, "load_trackman", lambda p: seen.setdefault("csv", p) and [])
+
+    def score(name):
+        def stop(df, models):
+            seen[name] = models
+            raise RuntimeError("stop before scoring")
+        return stop
+
+    monkeypatch.setattr(trackman, "score_pitching", score("pit"))
+    monkeypatch.setattr(trackman, "score_hitting", score("hit"))
+    con = type("Con", (), {"commit": lambda self: None})()
+    trackman.enrich_from_trackman(con, {"enrichment": {"trackman": {"enabled": True}}})
+    assert Path(seen["csv"]).is_file()
+    assert (seen["hit"] / "xSLG_model.json").is_file()
+    assert (seen["pit"] / "NCAA_STUFF_PLUS_ALL.joblib").is_file()
