@@ -9,6 +9,7 @@ None of these has been tested here. Numbers are the authors' claims unless state
 3. **Repeating the main pitch.** [xwOBA_enjoyer](https://x.com/i/status/2090568295271305532) finds that, with two strikes, a pitcher's primary pitch has a much better run value per 100 when thrown right after itself than after a different pitch. Compare within pitcher and count first: pitchers repeat a pitch when it is already working, which could create the whole effect.
 4. **Hitter power zones.** [@MNewell_11](https://x.com/MNewell_11/status/2121645694469747126) maps where each hitter does damage, then grades pitchers on avoiding those spots. Shrink small samples toward the league map.
 5. **Pitch efficiency.** [eephus](https://x.com/ARKNDJL/status/2106078141546475530) compares pitches per inning and per at-bat with league average for pitchers and hitters.
+6. **Arsenal grades partly repeat stuff.** [Driveline's R&D podcast](https://x.com/i/status/1923964817221570895) notes arsenal metrics are not independent of stuff, since harder throwers get bigger velocity gaps between pitches. Before adding an arsenal or pitch-count feature, test whether it improves held-out error with velocity and Stuff+ already in the model.
 
 ## Baseline to beat
 
