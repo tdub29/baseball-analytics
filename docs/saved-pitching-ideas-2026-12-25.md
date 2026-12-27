@@ -31,3 +31,11 @@ None of these has been tested here. Numbers are the authors' claims unless state
 ## Command measured from intent
 
 A [free-throw study](https://doi.org/10.1038/s41598-026-78848-w) builds an accuracy metric from 20,000+ tracked shots, [per Luke Blomm](https://x.com/LukeBlomm/status/2121715334583652515). Free throws have a known target, which pitches do not. The paper has not been read yet; the fetch failed.
+
+## Added 2026-12-27, from recovered likes
+
+Untested here, like the rest of this file.
+
+- **Expected damage from the pitch alone.** [xDamage, by @Kfsharp4](https://x.com/Kfsharp4/status/1669434154587508757) predicts xwOBA on a swing from pitch shape, release and location, with no exit velocity. Uses: flag hittable pitches a hitter missed or took. The author reports an average of .353 on outs and .389 on extra-base hits, a small gap, and says it ignores hitter ability, so power hitters beat it over a season. No held-out test was shown.
+- **Average with runners in scoring position is mostly noise.** A [reliability chart by @BenResnic_](https://x.com/BenResnic_/status/1958294660457410720) stays near 0.05 through 600 plate appearances, against about 0.3 for overall average (read off the chart). Do not use it as a hitter skill.
+- **Side of the rubber, from video.** [@brewerhendrix](https://x.com/brewerhendrix/status/1919964660511523198) locates the rubber, then compares the back ankle with its center at peak leg lift, because release point alone does not show where a pitcher stands. Simple template matching first boxed the wrong object; the working version was shown on single frames, not a full set of pitchers.
