@@ -1,6 +1,6 @@
 # Saved baseball tools, data and methods, 2026-12-28
 
-From posts Trevor saved, with their threads read. Nothing here has been installed or tested in this repo, and numbers are the authors' claims. A linked repo without a license file is for reading, not copying. Any idea that would change a model or a shown score goes through the predictive-modeling review first. Pitching ideas with more detail are in [saved-pitching-ideas](saved-pitching-ideas-2026-12-25.md).
+Collected from public posts, with their threads read. Nothing here has been installed or tested in this repo, and numbers are the authors' claims. A linked repo without a license file is for reading, not copying. Any idea that would change a model or a shown score goes through the predictive-modeling review first. Pitching ideas with more detail are in [saved-pitching-ideas](saved-pitching-ideas-2026-12-25.md).
 
 ## Data sources
 
