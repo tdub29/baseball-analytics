@@ -1,6 +1,6 @@
 # Baseball analytics
 
-NCAA coach scouting tools and MLB research. Read README.md and PRODUCT.md before changes. Preserve production/research boundaries and any nested harness instructions.
+NCAA coach scouting tools and MLB research. Read README.md and PRODUCT.md before changes. Preserve production/research boundaries and any nested harness instructions. Before looking for a data source, tool or metric idea, check `docs/saved-tools-and-methods-2026-12-28.md` and `docs/saved-pitching-ideas-2026-12-25.md`.
 
 MLB model changes follow `../.agents/rules/predictive-modeling-process.md`; the registry and claim register are `../.agents/model-records/baseball-analytics/MODEL-REGISTRY.md`, and `research/r/mlb/MODEL-CARD.md` stays the card. Reviews and handoffs name the origin commit they read.
 
