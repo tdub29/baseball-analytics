@@ -80,6 +80,10 @@ toward the close by about 2 probability points, but the return cannot be told ap
 The rules for every verdict were written down before the test data was scored.
 [Read the report](research/r/mlb/REPORT.md).
 
+[MLB pitches and Polymarket trades](research/mlb_market/) pairs recorded
+trades with 2026 pitches in ClickHouse. A local explorer shows each game
+and a report plate compares price changes around home runs and strikeouts.
+
 | Work | What it provides | Methods and results |
 |---|---|---|
 | Run expectancy and recency | Rolling hitter, starter, bullpen, and team estimates; decay windows, offseason carry, shrinkage, and recent-form experiments | [Recency study](research/r/mlb/RECENCY-PLAN.md) and [R pipeline](research/r/README.md) |

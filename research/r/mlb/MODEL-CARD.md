@@ -3,6 +3,14 @@
 A frozen, evaluated research model. It is **not approved for wagering or any operational use.**
 The full evaluation story is in [REPORT.md](REPORT.md); this card is the operating contract.
 
+**2026 lineup timing correction.** The original evaluation describes the
+lineups as posted. The build used the first nine distinct hitters who
+actually batted. A substitution before a starter's first plate appearance
+can change that list after first pitch. The projected variant still uses
+the actual starter. Keep the historical results as run. Neither file
+establishes a pregame comparison with the 2026 market. See the
+[market timing study](FORWARD-PLAN.md#2026-12-30-market-source-and-timing-lock).
+
 ## 1. Identity
 
 | Field | Value |
