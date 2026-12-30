@@ -98,8 +98,10 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, default=28376)
     opt = parser.parse_args()
+    ThreadingHTTPServer.allow_reuse_address = False
+    ThreadingHTTPServer.allow_reuse_port = False
     server = ThreadingHTTPServer(("127.0.0.1", opt.port), Handler)
     server.engine = Engine(opt.root)
     print("http://127.0.0.1:%d/" % opt.port, flush=True)

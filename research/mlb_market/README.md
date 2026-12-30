@@ -42,4 +42,20 @@ python -m unittest discover -v
 python serve.py $work
 ```
 
-The server listens only on [localhost](http://127.0.0.1:8766/). The explorer and archive are for personal research. Keep credentials, market records, game-level outputs and generated local files out of the public repository. Review the [Polymarket terms](https://polymarket.com/tos) and [MLB terms](https://www.mlb.com/official-information/terms-of-use) before any new collection or external distribution.
+The server listens only on [localhost](http://127.0.0.1:28376/). The explorer and archive are for personal research. Keep credentials, market records, game-level outputs and generated local files out of the public repository. Review the [Polymarket terms](https://polymarket.com/tos) and [MLB terms](https://www.mlb.com/official-information/terms-of-use) before any new collection or external distribution.
+
+## Local query timings
+
+The same materialized timeline held 714,483 pitches in both engines.
+The following medians include result retrieval. The laptop was also
+sorting the rest of the trade archive while these queries ran.
+
+| Filter | DuckDB 2.0.1 | ClickHouse 25.8.33.6 |
+|---|---:|---:|
+| Season counts | 87.9 ms | 95.8 ms |
+| Yankees games in June | 177.1 ms | 221.4 ms |
+| One game, pitch and block times | 119.1 ms | 611.6 ms |
+
+DuckDB was faster for all three local queries. The ClickHouse path
+included a Docker network boundary and JSON decoding. These timings
+do not measure concurrent agents or full-history scans.
