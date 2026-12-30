@@ -119,3 +119,21 @@ The pitch study is descriptive. Count timed pitches with both a strictly
 earlier block than start and a strictly later block than end, each within
 30 seconds inclusive. Show 5, 10 and 15 seconds on the same denominator.
 The denominator is timed pitches in mapped games, even without a fill.
+
+### Pitch comparison, before computing changes
+
+Report the mean change in cents per $1 batting-team contract between the
+two nearest eligible blocks around a pitch. Reverse the sign of the home
+price change in the top half. Count each pitch once. Compare pitches
+ending in a home run with those ending in a strikeout (exact event types
+home_run and strikeout). For each, show the pair count over all timed
+pitches with that event in mapped games. Keep the same 30-second window
+on either side and the shorter-window coverage checks. This describes
+records in this archive. Blocks can reflect earlier trades or other plays.
+Do not infer a causal effect, execution price or response time.
+
+Stop the forecast comparison before scoring. The first nine distinct
+batters used in the frozen build can include a substitute who entered
+after first pitch. Removing such games would require later information.
+The frozen day-ahead recipe still uses the actual starters. No new
+predictive verdict or change to the October files follows from this study.
