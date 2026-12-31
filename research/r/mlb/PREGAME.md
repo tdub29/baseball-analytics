@@ -12,6 +12,33 @@ fit. It rebuilds training features under the same restrictions as 2026.
 This is a retrospective comparison on a season whose outcomes were
 already studied. The frozen October files remain available for replication.
 
+## Forecasting a day's games
+
+Run this from the checkout with the cached MLB data. It needs a finished
+replay folder, `data/mlb/pregame26/named` unless a second argument names
+another.
+
+```powershell
+Rscript --vanilla research/r/mlb/pregame_today.R              # today, Eastern time
+Rscript --vanilla research/r/mlb/pregame_today.R 2026-07-10   # check a past date
+```
+
+It reads the day's listed starters and posted batting orders from MLB,
+downloads games finished since the last run and prints a home-win
+probability for each game that has not begun. A club with no listed starter
+gets the rotation projection. A club with no posted order gets its last
+order against that throwing hand, so run it again once orders are posted.
+The table shows which orders were posted. The model was fitted on real
+opening orders. Its accuracy with projected ones has not been measured.
+
+Histories still stop two dates before each game. The weekly fit adds games
+from this season only when this command forecast them. Forecasts for the
+current day are saved with the time they were made in
+`data/mlb/pregame_today/forecasts.csv`, which stays private. Each run
+recomputes the games of 2025-09-20 and stops if their inputs differ from
+the replay. A past date hides everything after that morning, saves no
+forecast and reports the largest difference from the replay.
+
 ## What enters a forecast
 
 A target consists of a game key, date, clubs and park. Treat the whole
@@ -40,10 +67,11 @@ weights. Weekly estimation uses completed labels from 2017 onward.
 
 ## Listed starters and opening batting orders
 
-The projection above hides names that are public before first pitch. The
-`listed` build supplies them for every season from 2016 to 2026 and changes
-nothing else. The starter is the probable in MLB's schedule. It stays listed
-when another pitcher takes the mound. The rotation projection fills the few
+This is the default build. The projection above hides names that are public
+before first pitch. This build supplies them for every season from 2016 to
+2026 and changes nothing else. Pass `rotation` to project both instead.
+The starter is the probable in MLB's schedule. It stays listed when
+another pitcher takes the mound. The rotation projection fills the few
 team-games with no listing, and no game is dropped. The order is the nine
 starting hitters: Retrosheet's `start_l1` to `start_l9` through 2025 and
 MLB's posted lineups in 2026. A substitute never enters.
@@ -54,7 +82,7 @@ made at first pitch.
 
 ```powershell
 $named = "data/mlb/pregame26/named"   # fresh folder holding the same market.csv
-Rscript --vanilla research/r/mlb/pregame_build.R $named listed
+Rscript --vanilla research/r/mlb/pregame_build.R $named
 Rscript --vanilla research/r/mlb/pregame_fit.R $named
 Rscript --vanilla research/r/mlb/pregame_score.R $named
 ```
@@ -71,7 +99,7 @@ same checkout. Absolute script paths also work from the data checkout.
 $out = "data/mlb/pregame26"
 python research/mlb_market/pregame.py data/mlb/clickhouse26 "$out/market.csv"
 Rscript --vanilla research/r/mlb/test_pregame.R
-Rscript --vanilla research/r/mlb/pregame_build.R $out
+Rscript --vanilla research/r/mlb/pregame_build.R $out rotation
 Rscript --vanilla research/r/mlb/pregame_fit.R $out
 Rscript --vanilla research/r/mlb/pregame_score.R $out
 ```

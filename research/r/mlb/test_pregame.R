@@ -47,4 +47,30 @@ stopifnot(named$starters[pitteam == "AA", sp] == "lefty", named$starters[pitteam
           !any(c("opener", "sub") %in% c(named$starters$sp, named$lineup$batter)),
           setequal(named$lineup$batter, posted$batter), named$lineup[batter == "startAA1", bathand] == "L",
           named$lineup[batter == "startBB9", bathand] == "R")
+# A listed starter also steers which past order is projected against him.
+hands <- copy(pit)[, sp_hand := ifelse(gid == "left", "L", "R")]
+steer <- pregame_players(Tg, G[gid != "late"], bat, hands, data.table(gid = "target", pitteam = "AA", sp = "lefty", sp_hand = "L"))
+stopifnot(steer$starters[pitteam == "AA", sp] == "lefty", steer$evidence[pitteam == "AA", src] == "left",
+          steer$evidence[pitteam == "BB", src] == "right")
+# One day's schedule: a starter can be unlisted, eight names are not a posted order, and
+# postponed games, repeats and games from another date are left out.
+club <- function(code, sp = NULL) c(list(team = list(teamCode = code, abbreviation = toupper(code))),
+                                    if (!is.null(sp)) list(probablePitcher = list(id = sp, fullName = paste("P", sp))))
+men <- function(ids) lapply(ids, function(i) list(id = i))
+game <- function(pk, date = "2027-04-01", state = "Scheduled")
+  list(gamePk = pk, officialDate = date, gameDate = "2027-04-01T17:10:00Z", status = list(detailedState = state),
+       venue = list(id = 1L), teams = list(home = club("aaa", 7L), away = club("bbb")),
+       lineups = list(homePlayers = men(1:9), awayPlayers = men(11:18)))
+april <- as.Date("2027-04-01")
+slate <- read_slate(list(game(1L), game(1L), game(2L, state = "Postponed"), game(3L, "2027-03-31")), april)
+stopifnot(slate$games$game_pk == 1L, format(slate$games$first_pitch, "%H:%M", tz = "UTC") == "17:10",
+          slate$sides[side == "home", sp_id] == 7L, is.na(slate$sides[side == "away", sp_id]),
+          identical(lengths(slate$sides$order), c(9L, 0L)), identical(slate$sides$club, c("AAA", "BBB")))
+sides <- slate$sides[, gid := paste0("MLB", game_pk)]
+stopifnot(identical(posted_orders(sides)$id, 1:9), all(posted_orders(sides)$batteam == "AAA"),
+          nrow(posted_orders(sides[side == "away"])) == 0L, "batteam" %in% names(posted_orders(sides[side == "away"])))
+# A season with no finished game starts on its first target date and leaves other seasons alone.
+source(file.path(src, "windows.R"))
+b <- add_season(data.table(season = 2026L, start = day, end = day + 9L), data.table(season = 2026:2027, Date = april))
+stopifnot(nrow(b) == 2L, b$end[1] == day + 9L, season_day(april + 1L, 2027L, b) == 11)
 message("Projection checks passed")

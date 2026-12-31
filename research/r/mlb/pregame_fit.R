@@ -16,29 +16,7 @@ stopifnot(identical(attr(F, "asof_lag"), 1L), attr(F, "starter_mode") %in% c("ro
           !any(c("hruns", "vruns", "y", "close") %in% names(F)),
           all(F$slots_home == 9 & F$slots_away == 9))
 setorder(F, Date, gid)
-# The original linear weights use 2015 and 2016, so start GLM training in 2017.
-P <- outcome_matrix(rbindlist(lapply(2015:2016, retro_pa)))
-tg <- P[, c(lapply(.SD, sum), list(R = sum(runs))), by = .(gid, batteam), .SDcols = OUT8]
-rv_fit <- lm(reformulate(OUT8[OUT8 != "out_ip"], "R"), tg)
-rv <- c(coef(rv_fit)[OUT8[OUT8 != "out_ip"]], out_ip = 0)
-rm(P, tg)
-runs <- function(prefix, side) as.numeric(as.matrix(F[, paste0(prefix, "_", OUT8, "_", side),
-                                                        with = FALSE]) %*% rv[OUT8])
-diff_runs <- function(prefix) runs(prefix, "home") - runs(prefix, "away")
-F[, `:=`(d12 = diff_runs("sp12"), d3 = diff_runs("sp3"), dpen = diff_runs("pen"))]
-tm <- rbind(G[, .(team = hometeam, Date, season, margin = hruns - vruns)],
-            G[, .(team = visteam, Date, season, margin = vruns - hruns)])
-bounds <- as.data.frame(tm[, .(start = min(Date), end = max(Date)), by = season])
-tm[, t := season_day(Date, season, bounds)][, n := 1]
-rdx <- function(club) {
-  q <- data.frame(entity = club, Date = F$Date - 1L, season = F$season,
-                  t = season_day(F$Date - 1L, F$season, bounds))
-  sums <- asof_decay(transform(as.data.frame(tm), entity = team), q, c("margin", "n"), 120, 0.75)
-  sums[, 1] / (sums[, 2] + 5)
-}
-F[, drd := rdx(hometeam) - rdx(visteam)]
-def <- der_gap(F, lag = 1L, forward = TRUE, replay = out)
-F[, dder := def$dder[match(gid, def$gid)]]
+F <- pregame_design(F, G, out)
 features <- c("d12", "d3", "dpen", "drd", "dder")
 stopifnot(all(is.finite(as.matrix(F[, ..features]))))
 idx <- match(F$gid, G$gid)

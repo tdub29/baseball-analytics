@@ -101,6 +101,13 @@ season_day <- function(dates, seasons, bounds) {
   unname(offset[as.character(seasons)] + as.numeric(dates - start[as.character(seasons)]))
 }
 
+#' Season bounds plus any target season that has no finished game yet: it starts on its first target date.
+add_season <- function(bounds, targets) {
+  if (all(targets$season %in% bounds$season)) return(as.data.frame(bounds))
+  new <- data.table::as.data.table(targets)[!season %in% bounds$season, .(start = min(Date), end = max(Date)), by = season]
+  as.data.frame(rbind(data.table::as.data.table(bounds), new))
+}
+
 #' As-of decayed sums for many entities in one vectorised pass.
 #'
 #' `events` and `queries` carry entity, Date, season and t (season_day()). The weight on an
@@ -115,6 +122,8 @@ asof_decay <- function(events, queries, cols, h, c = 1, lambda = 0, r = 7) {
     queries$entity <- paste(queries$entity, queries$season)
     c <- 1
   }
+  events <- events[events$entity %in% queries$entity, , drop = FALSE]   # sums restart per entity, so the rest cannot matter
+  if (!nrow(events)) return(matrix(0, nrow(queries), length(cols), dimnames = list(NULL, cols)))
   lev <- unique(c(events$entity, queries$entity))
   ei  <- match(events$entity, lev); qi <- match(queries$entity, lev)
   o   <- order(ei, events$Date); events <- events[o, , drop = FALSE]; ei <- ei[o]
