@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>2026 MLB Pitch &amp; Market Explorer</title>
+  <link rel="stylesheet" href="explorer.css">
+  <script src="explorer.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#filters">Skip to game filters</a>
+  <main class="shell">
+    <header>
+      <div class="masthead">
+        <span class="mast-label">MLB RESEARCH <span class="divider" aria-hidden="true">/</span> 2026 SEASON</span>
+        <span class="engine"><span class="indicator" id="indicator" aria-hidden="true"></span> Local ClickHouse</span>
+      </div>
+      <div class="intro">
+        <h1>Pitch &amp; Market Explorer</h1>
+        <p>Compare Polymarket’s home-win contract prices around individual MLB pitches.</p>
+      </div>
+    </header>
+
+    <section class="filters" id="filters" tabindex="-1" aria-label="Game filters">
+      <label>Club <select id="club" aria-label="Club"><option value="">All clubs</option></select></label>
+      <label>Month <select id="month" aria-label="Month"><option value="">All months</option></select></label>
+      <label>Game <select id="game" aria-label="Game" disabled><option>Loading games…</option></select></label>
+      <p class="filter-status" id="filter-status" role="status"></p>
+    </section>
+
+    <section class="empty" id="message" aria-live="polite">
+      <h2 id="message-title">Loading games</h2>
+      <p id="message-detail">Reading the local ClickHouse database.</p>
+      <button id="retry" type="button" hidden>Retry</button>
+    </section>
+
+    <section class="workspace" id="workspace" aria-labelledby="matchup" hidden>
+      <header class="game-header">
+        <div>
+          <p class="small-label" id="game-date"></p>
+          <h2 id="matchup"></h2>
+        </div>
+        <dl class="scoreboard" aria-label="Final score">
+          <div><dt id="away-code">Away</dt><dd id="away-runs">n/a</dd></div>
+          <div><dt id="home-code">Home</dt><dd id="home-runs">n/a</dd></div>
+        </dl>
+        <div class="coverage">
+          <span class="small-label">Paired prices</span>
+          <span><strong id="paired">n/a</strong> <span id="pitch-total"></span></span>
+          <progress id="coverage" value="0" max="1" aria-label="Share of pitches with a price on both sides"></progress>
+        </div>
+      </header>
+      <p class="data-notice" id="data-notice" role="status" hidden></p>
+      <div class="game-grid">
+        <section class="timeline" aria-labelledby="chart-title">
+          <div class="chart-header">
+            <h3 id="chart-title">Home-win contract price</h3>
+            <div class="legend" aria-label="Chart legend">
+              <span><i class="legend-dot before" aria-hidden="true"></i> Before pitch</span>
+              <span><i class="legend-dot after" aria-hidden="true"></i> After pitch</span>
+            </div>
+          </div>
+          <div class="event-controls">
+            <label for="event-filter">Pitch event</label>
+            <select id="event-filter">
+              <option value="">All pitches</option>
+              <option value="home_run">Home runs</option>
+              <option value="strikeout">Strikeouts</option>
+            </select>
+            <span id="event-count" role="status"></span>
+          </div>
+          <p class="sr-only" id="chart-instructions">Use the left and right arrow keys to select a pitch. Home and End jump to the first and last pitches in this view.</p>
+          <canvas id="timeline" tabindex="0" aria-labelledby="chart-title" aria-describedby="chart-instructions">
+            Use the pitch controls to read the prices and timing.
+          </canvas>
+          <div class="chart-caption">
+            <span>Pitch sequence</span>
+            <span id="query-time"></span>
+          </div>
+          <div class="inning-control">
+            <span class="small-label" id="innings-label">Inning</span>
+            <div id="innings" class="innings" role="group" aria-labelledby="innings-label"></div>
+          </div>
+        </section>
+
+        <aside class="inspector" aria-labelledby="pitch-heading">
+          <div class="pitch-bar">
+            <div>
+              <p class="small-label" id="pitch-inning"></p>
+              <h3 id="pitch-heading">Pitch detail</h3>
+            </div>
+            <div class="step-controls" aria-label="Pitch navigation">
+              <button id="previous" type="button" aria-label="Previous pitch">‹</button>
+              <button id="next" type="button" aria-label="Next pitch">›</button>
+            </div>
+          </div>
+          <div id="pitch-detail" aria-live="polite">
+            <div class="event">
+              <p id="pitch-description"></p>
+              <p class="pitch-meta" id="pitch-meta"></p>
+              <p class="pitch-meta" id="pitch-players"></p>
+            </div>
+            <p class="small-label" id="price-side">Home contract prices</p>
+            <dl class="prices" aria-labelledby="price-side">
+              <div><dt><i class="legend-dot before" aria-hidden="true"></i> Before pitch</dt><dd><span id="before-price">n/a</span><small id="before-time"></small></dd></div>
+              <div><dt><i class="legend-dot after" aria-hidden="true"></i> After pitch</dt><dd><span id="after-price">n/a</span><small id="after-time"></small></dd></div>
+            </dl>
+            <div class="change"><span id="delta-label">Batting team price change</span><strong id="delta">n/a</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="method">
+      <h2>Price timing</h2>
+      <p>Each price is weighted by tokens traded in the nearest recorded block within 30 seconds before the pitch starts or after it ends. The timeline uses blockchain timestamps for trades and MLB Stats API timestamps for pitches. A change between the two prices can reflect other events during that window.</p>
+      <p>The price change in the pitch detail is from the batting team’s perspective. A positive value means the price rose for the batting team.</p>
+      <p class="sources">Sources <span aria-hidden="true">/</span> MLB Stats API · Wang and Li’s Polymarket trade archive</p>
+    </footer>
+  </main>
+</body>
+</html>

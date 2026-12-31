@@ -87,3 +87,53 @@ reported, and both the as-run and corrected numbers are published.
   only (the as-run CLV marked as an upper bound with the stricter starter builds beside it, game
   sets named, the 2020 exclusion and the threshold grid disclosed, sign conventions stated); no
   number, model, threshold or verdict changed.
+
+## 2026-12-30 market source and timing lock
+
+The October outcome test stands. This separate retrospective check uses
+[Wang and Li's archive](https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data/tree/v2026-12-24.1/2026-12-24)
+at v2026-12-24.1, through Dec 23 UTC. The publisher labels the archive MIT.
+[Polymarket terms](https://polymarket.com/tos), effective Aug 11, 2026,
+sections 4 and 5, restrict scraping, access by capital markets firms and
+market data distributors, and redistribution to them, including derived
+data. Use the third-party archive locally for individual research only.
+No site extraction, accounts, trading, public price feed, redistribution of
+trade records or posting of game outputs. The archive label does not grant
+third-party rights. No Kalshi or sportsbook extraction.
+
+Use one matched maker fill from trades, which omits taker summaries.
+Identify the home token by team labels. Complement the other token.
+Collapse fills sharing a market and UTC block second to a token-weighted
+mean before any time join. Chain order within that second is unknown.
+Limit to valid prices in (0,1) and positive token sizes. Use the earliest
+recorded eligible pregame second as open and the last strictly before
+the first pitch start as close (maximum age 30 seconds). Do not infer
+executability, causality, latency or order arrival from block time.
+
+Compare only on unambiguous 2026 regular-season games with known first
+pitch, confirmed team mapping and eligible observations. Preserve the
+original paired log-loss and interval rules above if model evidence
+permits. Skip opening skill if starter and lineup information available
+at open cannot be established. No return estimate from fills alone.
+The pitch study is descriptive. Count timed pitches with both a strictly
+earlier block than start and a strictly later block than end, each within
+30 seconds inclusive. Show 5, 10 and 15 seconds on the same denominator.
+The denominator is timed pitches in mapped games, even without a fill.
+
+### Pitch comparison, before computing changes
+
+Report the mean change in cents per $1 batting-team contract between the
+two nearest eligible blocks around a pitch. Reverse the sign of the home
+price change in the top half. Count each pitch once. Compare pitches
+ending in a home run with those ending in a strikeout (exact event types
+home_run and strikeout). For each, show the pair count over all timed
+pitches with that event in mapped games. Keep the same 30-second window
+on either side and the shorter-window coverage checks. This describes
+records in this archive. Blocks can reflect earlier trades or other plays.
+Do not infer a causal effect, execution price or response time.
+
+Stop the forecast comparison before scoring. The first nine distinct
+batters used in the frozen build can include a substitute who entered
+after first pitch. Removing such games would require later information.
+The frozen day-ahead recipe still uses the actual starters. No new
+predictive verdict or change to the October files follows from this study.
