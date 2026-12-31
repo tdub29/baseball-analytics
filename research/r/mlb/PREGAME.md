@@ -38,6 +38,27 @@ for team defense so errors are counted once. Player rates retain the
 play-specific park. The 2015 and 2016 seasons supply the original run
 weights. Weekly estimation uses completed labels from 2017 onward.
 
+## Listed starters and opening batting orders
+
+The projection above hides names that are public before first pitch. The
+`listed` build supplies them for every season from 2016 to 2026 and changes
+nothing else. The starter is the probable in MLB's schedule. It stays listed
+when another pitcher takes the mound. The rotation projection fills the few
+team-games with no listing, and no game is dropped. The order is the nine
+starting hitters: Retrosheet's `start_l1` to `start_l9` through 2025 and
+MLB's posted lineups in 2026. A substitute never enters.
+
+The archives keep the last listing without its publication time. Results
+are therefore conditional on the recorded names and describe a forecast
+made at first pitch.
+
+```powershell
+$named = "data/mlb/pregame26/named"   # fresh folder holding the same market.csv
+Rscript --vanilla research/r/mlb/pregame_build.R $named listed
+Rscript --vanilla research/r/mlb/pregame_fit.R $named
+Rscript --vanilla research/r/mlb/pregame_score.R $named
+```
+
 ## Local reproduction
 
 Start from the checkout with cached MLB data. Use R with data.table and

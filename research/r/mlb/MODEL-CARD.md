@@ -270,4 +270,5 @@ working tree may have moved on since the test; reproduce from commit ba559be.
 | 2026-10-06 | Odds-join fix: 248 games recovered, both versions published, no verdict moved | commit 6d2503c |
 | 2026-10-06 | 2026 scored once: beats home field, no detectable edge over team run margin or S4, v2 stays default | `results/forward-test-2026.md` |
 | 2026-12-30 | Separate retrospective M5 replay projects starters and batting orders from completed games. The original forward files remain unchanged. | [Pregame replay](PREGAME.md) |
+| 2026-12-30 | The replay can also take MLB's listed starters and the opening batting orders. | [Pregame replay](PREGAME.md) |
 | 2026-10-06 | Independent post-scoring review: no number changed; disclosures added; card updated | `FORWARD-PLAN.md` |
