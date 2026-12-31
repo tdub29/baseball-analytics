@@ -1,5 +1,8 @@
 # R: the MLB run-expectancy pipeline, before and after
 
+How a 604-line script from 2023 became a tested pipeline. The forecasting work that grew from it is in
+[MLB game forecasting](mlb/). Part of [baseball-analytics](../../README.md).
+
 Both versions are here on purpose. `legacy/projectbaseball_full_pipeline.R` is the original,
 untouched. `mlb/` is the rebuild. Diffing them is the point.
 
@@ -7,7 +10,7 @@ untouched. `mlb/` is the rebuild. Diffing them is the point.
 legacy/projectbaseball_full_pipeline.R   604 lines, 1 file,  0 functions, 7 for loops
 mlb/ingest.R  features.R  model.R  evaluate.R  run_season.R
 mlb/fetch_cache.R  backtest.R            raw-pull cache, walk-forward backtest
-tests/testthat/                          83 assertions, no network, green
+tests/testthat/                          110 assertions, no network
 ncaa_baseballr_export.R                  the NCAA export, unchanged
 ```
 
@@ -18,7 +21,7 @@ Rscript research/r/mlb/fetch_cache.R batter 2016 2019    # also pitcher, mlb; re
 Rscript research/r/mlb/run_season.R 2016 2019 --out data/mlb
 Rscript research/r/mlb/backtest.R 2016 2018              # burn-in 2016, validation 2017-2018
 Rscript research/r/mlb/backtest.R 2016 2019 --test 2019  # test season, scored once
-Rscript research/r/tests/testthat.R          # 83 pass, offline
+Rscript research/r/tests/testthat.R          # 110 pass, offline
 ```
 
 ## What was actually wrong, and what it cost
@@ -82,7 +85,7 @@ objects left in the environment, which is how it was written. From `Rscript`, it
 | No error handling | one API failure on day 84 lost the other 180 days | `safe_fetch` retries three times, then drops that day and keeps the run |
 | `jarque.bera.test` on a thin set | errors below 3 values, inside a per-row loop | `normality_p` returns `NA` and the existing 0.75 default takes over |
 | Filter applied at the wrong scale | `filter(df$PA > 100)` ran after the whole loop, so early-season windows were judged against a season-scale threshold | `min_pa` is a per-window argument |
-| No tests | `tests/` held a README | 59 assertions, including one per named defect above |
+| No tests | `tests/` held a README | 110 assertions, including one per named defect above |
 | Right-assignment throughout | `select(...) -> opening` mixed with `x <- y` | consistent `<-` |
 
 ## What was deliberately NOT changed

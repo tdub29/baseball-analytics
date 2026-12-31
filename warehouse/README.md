@@ -1,10 +1,10 @@
-# USD Baseball — dbt analytics warehouse
+# Scouting warehouse
 
 A tested, documented, incrementally-loaded **dbt** rebuild of the transform /
-rollup layer of the USD baseball scouting pipeline.
+rollup layer of the USD baseball scouting pipeline. Part of [baseball-analytics](../README.md).
 
 I run the USD baseball scouting pipeline (SQLite + Python `src/ncaa/cli.py` rollups,
-`INSERT OR REPLACE` upserts, 18 pytest tests). This `warehouse/` rebuilds the
+`INSERT OR REPLACE` upserts). This `warehouse/` rebuilds the
 **transform / rollup layer** of that pipeline as a dbt project: source freshness,
 model contracts, data-quality tests the Python layer lacked, and full
 lineage/docs — over the same real TrackMan + 6-4-3 data. It runs on
@@ -13,10 +13,10 @@ with **zero credentials**.
 
 This layer is **purely additive**. It does not modify `src/ncaa/cli.py`, `src/ncaa/portal/`,
 the Streamlit apps, `db/schema.sql`, or anything else in the repo. Cutover is
-staged — `src/ncaa/cli.py` is unchanged and Trevor flips it to read from the warehouse
-when ready (see [MIGRATION.md](MIGRATION.md)).
+staged: `src/ncaa/cli.py` still runs the board, and [MIGRATION.md](MIGRATION.md) maps each
+Python step to its dbt model.
 
-## Honest scope — what dbt does and does NOT do
+## What dbt does and what stays in Python
 
 dbt owns the **SQL transform / cleaning / rollup / test / mart** layer:
 
@@ -153,10 +153,9 @@ warehouse/
 └── README.md
 ```
 
-## Data-quality tests (the value-add over the Python layer)
+## Data-quality tests
 
-The Python pipeline has 18 pytest tests but no in-pipeline **data**-quality gates.
-This warehouse adds them:
+The Python tests check code. These check the **data** on every build:
 
 - `assert_pitch_velo_in_range` — a classified pitch must release 50–105 mph.
   On the full 2025 season this surfaces **4 mis-tracked sub-50-mph "pitches"**

@@ -1,16 +1,16 @@
 #!/usr/bin/env python
 """Portal pipeline CLI.
 
-    python run.py init                        # create the database
-    python run.py import-excel [path.xlsx]    # seed from the 2025 workbook
-    python run.py ingest --source csv --path data/events.csv
-    python run.py ingest --source d1baseball --path tracker.txt  # parse a saved paste (no cookie)
-    python run.py ingest --source d1baseball  # live fetch; needs cookie
-    python run.py enrich-643 --dir data/643_exports     # import 6-4-3 CSVs
-    python run.py enrich-trackman [--csv path/url]      # score TrackMan w/ Stuff+/xSLG models
-    python run.py evaluate                    # compute fit scores
-    python run.py board --limit 100           # export hot board (CSV + Sheet)
-    python run.py run-all                      # ingest+enrich+evaluate+board
+    python -m ncaa.cli init                        # create the database
+    python -m ncaa.cli import-excel [path.xlsx]    # seed from the 2025 workbook
+    python -m ncaa.cli ingest --source csv --path data/events.csv
+    python -m ncaa.cli ingest --source d1baseball --path tracker.txt  # parse a saved paste (no cookie)
+    python -m ncaa.cli ingest --source d1baseball  # live fetch; needs cookie
+    python -m ncaa.cli enrich-643 --dir data/643_exports     # import 6-4-3 CSVs
+    python -m ncaa.cli enrich-trackman [--csv path/url]      # score TrackMan w/ Stuff+/xSLG models
+    python -m ncaa.cli evaluate                    # compute fit scores
+    python -m ncaa.cli board --limit 100           # export hot board (CSV + Sheet)
+    python -m ncaa.cli run-all                      # ingest+enrich+evaluate+board
 """
 from __future__ import annotations
 

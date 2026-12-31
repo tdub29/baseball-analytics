@@ -4,7 +4,7 @@
  * Small sample sizes (denominator <= 3) use softer fail styling so they aren't penalized heavily.
  *
  * Usage: node generate-pdf.mjs [input.txt] [output.pdf] [pbp.csv] [logo] [gameId1] [gameId2] ...
- * Default: ../real5_battle_calc_output.txt -> ./season_battle_report.pdf
+ * Default: ../../data/pbp/validation/real5_battle_calc_output.txt -> ./season_battle_report.pdf
  * Optional game IDs: only generate per-game PDFs for those; if omitted, generate all.
  */
 
@@ -972,11 +972,11 @@ function PerGameSingleDocument({ data, game }) {
 async function main() {
   const inputPath =
     process.argv[2] ||
-    path.join(__dirname, "..", "real5_battle_calc_output.txt");
+    path.join(__dirname, "../../data/pbp/validation/real5_battle_calc_output.txt");
   const outputPath =
     process.argv[3] || path.join(__dirname, "season_battle_report.pdf");
   const pbpCsvPath =
-    process.argv[4] || path.join(__dirname, "..", "real5_pbp_baseballr_style.csv");
+    process.argv[4] || path.join(__dirname, "../../data/pbp/real5_pbp_baseballr_style.csv");
   const logoPath = path.resolve(
     process.argv[5] || path.join(__dirname, "sd_logo.png")
   );

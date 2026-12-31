@@ -1,41 +1,25 @@
-# Battle PDFs
+# Sample game reports
 
-**`generate-pdf.mjs`** is the entry point. It reads `../real5_battle_calc_output.txt` and writes:
+PDF reports from the [game report pipeline](../../src/ncaa/pbp/) for USD's 2026 season.
 
-- **Season report:** `season_battle_report.pdf` (all games, one landscape table + avg/success rows)
-- **Per-game reports:** `{date}_{opponent}_{gameId}_Battle_report.pdf` for each game
+- [Season report](season_battle_report.pdf): every game in one table, with averages and success rates.
+- One report per game, named `{date}_{opponent}_{gameId}_Battle_report.pdf`, such as
+  [May 16 against LMU](05-16-2026_LMU_6496438_Battle_report.pdf).
 
-## Requirements
+## Make them again
 
-- **Node.js** in your PATH (`node --version` should work).
-- Dependencies installed: `npm install` (already done if you have `node_modules/`).
-
-## How to run
-
-From **this folder** (`battle_pdf/`):
+Needs Node.js. From this folder:
 
 ```bash
-node generate-pdf.mjs ../real5_battle_calc_output.txt season_battle_report.pdf ../real5_pbp_baseballr_style.csv sd_logo.png
+npm install
+node generate-pdf.mjs
 ```
 
-Or use the helper script (PowerShell):
-
-```powershell
-.\run-pdf.ps1
-```
-
-Optional: add game IDs at the end to generate **only** those per-game PDFs:
+By default the script reads the battle results in `data/pbp/validation/real5_battle_calc_output.txt`
+and the plays in `data/pbp/real5_pbp_baseballr_style.csv`. All settings are positional:
 
 ```bash
-node generate-pdf.mjs ../real5_battle_calc_output.txt season_battle_report.pdf ../real5_pbp_baseballr_style.csv sd_logo.png 6539457
+node generate-pdf.mjs [results.txt] [season.pdf] [plays.csv] [logo.png] [gameId ...]
 ```
 
-## Inputs
-
-| Arg   | Default | Description |
-|-------|---------|-------------|
-| 1     | `../real5_battle_calc_output.txt` | Battle text report from `baseballr_battle_calc.py` |
-| 2     | `season_battle_report.pdf`        | Output path for season PDF |
-| 3     | `../real5_pbp_baseballr_style.csv` | PBP CSV (for date/score per game) |
-| 4     | `sd_logo.png`                     | Logo image path |
-| 5+    | (none)                            | Optional: only generate per-game PDFs for these game IDs |
+Add game IDs at the end to make only those per-game reports.

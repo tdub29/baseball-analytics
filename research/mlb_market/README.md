@@ -1,5 +1,8 @@
 # 2026 MLB pitches and Polymarket trades
 
+Joins 714,483 pitches from the 2026 season to recorded Polymarket moneyline trades, to the second.
+Part of [baseball-analytics](../../README.md).
+
 The local explorer uses ClickHouse to look up a game or filter by club and month. Select a pitch to see recorded home-team prices before and after it. The signed change is from the batting team's perspective, so a drop in the home contract counts as a rise for the visitors in the top half. The report plate summarizes the same observations for home runs and strikeouts.
 
 ## Measurement

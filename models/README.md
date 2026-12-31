@@ -15,10 +15,10 @@ Every row below was traced by grepping the committed notebooks for the artifact 
 | `NCAA_STUFF_PLUS_24.joblib` | Stuff+ on the 2024 NCAA TrackMan season | `research/notebooks/ncaa/NCAA_Stuffplus.ipynb` (also consumed by `ideallocations`, `effectivevelo`) |
 | `NCAA_STUFF_PLUS_ALL.joblib` | Stuff+ across all available NCAA seasons | `research/notebooks/ncaa/NCAA_Stuffplus.ipynb` |
 | `NCAA_WHIFF.joblib` | Whiff probability per pitch, NCAA | `research/notebooks/ncaa/NCAA_WHIFF.ipynb` |
-| `whiff_model_grouped_training.joblib` | Whiff probability, grouped-by-pitcher training split | `research/notebooks/ncaa/NCAA_WHIFF.ipynb` (`joblib.dump(group_model, ...)`) |
+| `whiff_model_grouped_training.joblib` | Whiff rate, trained on each pitcher's average for a pitch type | `research/notebooks/ncaa/NCAA_WHIFF.ipynb` (`joblib.dump(group_model, ...)`) |
 | `rv_with_plateloc.joblib` | Run value conditioned on plate location | `research/notebooks/ncaa/ideallocations.ipynb` |
 | `lgbm_model_2020_2023.joblib` | LightGBM pitch outcome, 2020-2023 | `research/notebooks/mlb/baseballmodels.ipynb` |
-| `best_xgboost_model.json` | Best-of-sweep XGBoost pitch model | `research/notebooks/mlb/armangle.ipynb`, used by `Post_Game_Report_Generator.ipynb` |
+| `best_xgboost_model.json` | Arm angle, from release point, extension, height and pitch movement | `research/notebooks/mlb/armangle.ipynb`, used by `Post_Game_Report_Generator.ipynb` |
 
 ## Hitter models, in `apps/hitter/models/`
 
