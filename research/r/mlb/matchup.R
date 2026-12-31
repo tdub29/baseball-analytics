@@ -188,7 +188,15 @@ log5 <- function(b, p, l) {
 #' neutralised by the site's three prior seasons, decayed h = 120, carry 0.75, shrunk to the
 #' trailing-year league rate with 3000 balls. lag = 0 reproduces context.rds. forward = TRUE adds the
 #' 2026 StatsAPI season (statsapi_pa.R must be sourced), with its field_error events as reached on error.
-der_gap <- function(games, lag = 0, forward = FALSE) {
+der_gap <- function(games, lag = 0, forward = FALSE, replay = NULL) {
+  if (!is.null(replay)) {
+    stopifnot(forward, lag == 1L)
+    G <- data.table::fread(file.path(replay, "completed.csv"))
+    G[, Date := as.Date(Date)]
+    BND <- as.data.frame(G[, .(start = min(Date), end = max(Date)), by = season])
+    der <- readRDS(file.path(replay, "defense.rds"))
+    TD <- TR <- ""
+  } else {
   G <- data.table::rbindlist(c(lapply(2015:2025, retro_games), if (forward) list(statsapi_games(2026))))
   BND <- as.data.frame(G[, .(start = min(Date), end = max(Date)), by = season])
   P <- data.table::rbindlist(lapply(2015:2025, retro_pa))
@@ -200,10 +208,15 @@ der_gap <- function(games, lag = 0, forward = FALSE) {
   BIPO <- c("single", "double", "triple", "out_ip")
   der <- P[outcome %in% BIPO, .(bip = .N, outs = sum(outcome == "out_ip")), by = .(gid, Date, season, site, team = pitteam)]
   rm(P)
+  }
   roe <- data.table::rbindlist(lapply(2015:2025, function(s)
     data.table::fread(retro_file(s, "plays"), select = c("gid", "gametype", "pa", "pitteam", "roe"), showProgress = FALSE)[
       gametype == "regular" & pa == 1, .(roe = sum(roe)), by = .(gid, team = pitteam)]))
-  if (forward) roe <- rbind(roe, P26[, .(roe = sum(event == "field_error")), by = .(gid, team = pitteam)])
+  if (!is.null(replay)) {
+    roe <- rbind(roe, data.table::fread(file.path(replay, "roe26.csv")))
+    roe[, team := canonical_club(team)]
+    stopifnot(!anyDuplicated(roe[, .(gid, team)]), !anyDuplicated(der[, .(gid, team)]))
+  } else if (forward) roe <- rbind(roe, P26[, .(roe = sum(event == "field_error")), by = .(gid, team = pitteam)])
   if (nzchar(TD)) roe <- tamper_roe(roe, G, as.Date(TD))
   if (nzchar(TR)) roe <- roe[gid %in% G$gid]
   der <- merge(der, roe, by = c("gid", "team"), all.x = TRUE)

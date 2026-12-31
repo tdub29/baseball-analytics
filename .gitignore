@@ -27,6 +27,8 @@ warehouse/logs/
 warehouse/dbt_packages/
 research/r/mlb/warehouse/target/
 research/r/mlb/warehouse/logs/
+/data/mlb/pregame26/
+/data/mlb/clickhouse26/
 # dbt's per-machine anonymous id
 .user.yml
 data/cache/
