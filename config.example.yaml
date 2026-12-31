@@ -61,7 +61,7 @@ enrichment:
     divisions: [1]
   trackman:                 # score TrackMan pitch-by-pitch with the hitter/pitcher app models
     enabled: false          # needs: pip install xgboost scikit-learn lightgbm joblib
-    csv: ""                 # path or URL to a TrackMan export; default = apps/pitcher master file
+    csv: ""                 # path or URL to a TrackMan export; default = trackman_usd_fall_2025.csv in apps/pitcher/data/raw
     season: "2025"
     hitting: true           # xSLG + decision value (apps/hitter XGBoost models)
     pitching: true          # TJ Stuff+ + xWhiff (apps/pitcher sklearn/LightGBM models)

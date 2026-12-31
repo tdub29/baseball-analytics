@@ -1,6 +1,7 @@
 # =========================
 #   IMPORTS (FULL SET)
 # =========================
+from pathlib import Path
 import os
 import sys
 import subprocess
@@ -31,13 +32,13 @@ except ImportError:
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data", "raw")
 MODELS_DIR = os.path.join(BASE_DIR, "models")
-RAW_BASE_URL = "https://raw.githubusercontent.com/tdub29/streamlit-app-1/refs/heads/main/data/raw"
+RAW_DATA_DIR = Path(__file__).resolve().parent / "data" / "raw"
 
-TRACKMAN_URL = f"{RAW_BASE_URL}/usd_baseball_TM_master_file.csv"
-ARM_ANGLE_URL = f"{RAW_BASE_URL}/armangle_final_fall_usd.csv"
+TRACKMAN_PATH = f"{RAW_DATA_DIR}/trackman_usd_fall_2025.csv"
+ARM_ANGLE_PATH = f"{RAW_DATA_DIR}/usd_arm_angles_fall.csv"
 
-STUFF_MODEL_PATH = os.path.join(MODELS_DIR, "NCAA_STUFF_PLUS_ALL.joblib")
-WHIFF_MODEL_PATH = os.path.join(MODELS_DIR, "whiff_model_grouped_training.joblib")
+STUFF_MODEL_PATH = os.path.join(MODELS_DIR, "ncaa_stuff_plus_all_seasons.joblib")
+WHIFF_MODEL_PATH = os.path.join(MODELS_DIR, "ncaa_whiff_by_pitcher_average.joblib")
 
 
 # =========================
@@ -262,7 +263,7 @@ def convert_tilt_to_float(tilt_value: str | float | int) -> float:
 # =========================
 #      LOAD BASE DATA
 # =========================
-df = pd.read_csv(TRACKMAN_URL)
+df = pd.read_csv(TRACKMAN_PATH)
 
 # Tag source and dedupe
 df["Source"] = "Preseason"
@@ -328,7 +329,7 @@ if "pitchuid" in df_scored.columns and "Pitchuid" in df.columns:
 # =========================
 #   ENRICH TRACKMAN DATA
 # =========================
-armangle_df = pd.read_csv(ARM_ANGLE_URL)
+armangle_df = pd.read_csv(ARM_ANGLE_PATH)
 df = df.merge(
     armangle_df[["Pitcher", "armangle_prediction"]],
     on="Pitcher",
@@ -1095,7 +1096,7 @@ def create_confidence_ellipse():
 #############################################
 def plot_ideal_pitch_locations():
     """
-    Simulate and display ideal pitch locations using the rv_with_plateloc.joblib model.
+    Simulate and display ideal pitch locations using the ncaa_run_value_by_location.joblib model.
     The model expects these features:
       ["start_speed", "spin_rate", "extension", "az", "ax", "x0", "z0", "PX", "PZ"]
 
@@ -1166,7 +1167,7 @@ def plot_ideal_pitch_locations():
 
     # --- STEP 5: Load the Model ---
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-    rv_model_path = os.path.join(MODELS_DIR, "rv_with_plateloc.joblib")
+    rv_model_path = os.path.join(MODELS_DIR, "ncaa_run_value_by_location.joblib")
     rv_model = joblib.load(rv_model_path)
 
     # The model requires these features:

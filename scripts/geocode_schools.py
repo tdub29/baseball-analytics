@@ -19,7 +19,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache" / "school_coords.json"
-UA = {"User-Agent": "usd-baseball-portal-eval/1.0 (internal scouting; contact trevor@good360.org)"}
+UA = {"User-Agent": "usd-baseball-portal-eval/1.0 (internal scouting)"}
 URL = "https://nominatim.openstreetmap.org/search"
 
 

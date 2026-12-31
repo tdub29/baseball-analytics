@@ -19,7 +19,7 @@ from ncaa.pbp.baseballr_battle_calc import (
 def csv_path():
     # PBP CSV lives in battles/ alongside test
     # fixtures live in data/pbp/, not inside the package: src/ holds code
-    return Path(__file__).resolve().parents[3] / "data" / "pbp" / "real5_pbp_baseballr_style.csv"
+    return Path(__file__).resolve().parents[3] / "data" / "pbp" / "usd_2026_pbp_working.csv"
 
 
 def test_csv_exists(csv_path):
@@ -118,7 +118,7 @@ def test_sdsu_batters_keep_their_team(csv_path):
 
     raw = pd.read_csv(csv_path, low_memory=False)
     game = raw[raw["game_pbp_id"] == 6530004]
-    lookup = load_games_from_csv(csv_path.parent / "real5_selected_games.csv")
+    lookup = load_games_from_csv(csv_path.parent / "usd_2026_games_working.csv")
     out = add_validation_columns_to_pbp(game, games_lookup=lookup)
     bottom = out[out["inning_top_bot"] == "bot"]
     assert (bottom["batting"] == "San Diego St. Aztecs").all()

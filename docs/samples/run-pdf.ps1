@@ -1,9 +1,9 @@
-# Generate season + per-game PDFs from real5_battle_calc_output.txt
+# Generate season + per-game PDFs from usd_2026_battles_working.txt
 # Requires Node.js in PATH and `npm install` in this folder.
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $DataDir = Join-Path $ScriptDir "..\..\data\pbp"
-$InputTxt = Join-Path $DataDir "validation\real5_battle_calc_output.txt"
-$PbpCsv = Join-Path $DataDir "real5_pbp_baseballr_style.csv"
+$InputTxt = Join-Path $DataDir "validation\usd_2026_battles_working.txt"
+$PbpCsv = Join-Path $DataDir "usd_2026_pbp_working.csv"
 $Logo = Join-Path $ScriptDir "sd_logo.png"
 $OutPdf = Join-Path $ScriptDir "season_battle_report.pdf"
 
@@ -19,5 +19,5 @@ if (-not (Test-Path $InputTxt)) {
 Set-Location $ScriptDir
 & node generate-pdf.mjs $InputTxt $OutPdf $PbpCsv $Logo
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "PDFs written to $ScriptDir (season_battle_report.pdf + per-game *_Battle_report.pdf)"
+    Write-Host "PDFs written to $ScriptDir (season_battle_report.pdf + one PDF per game)"
 }

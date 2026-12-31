@@ -78,7 +78,7 @@ Separate file (importer auto-detects pitching by IP/FIP).
 ## D. Raw pitch-by-pitch data — powers your models AND every 🟢 metric  ☐
 
 Your Stuff+/xSLG/xWhiff/decision models score **per pitch**, so you need **raw TrackMan/Synergy
-pitch rows** for the players you evaluate (same schema as `pitcher-app/data/raw/usd_baseball_TM_master_file.csv`).
+pitch rows** for the players you evaluate (same schema as `pitcher-app/data/raw/trackman_usd_fall_2025.csv`).
 You have this for USD + opponents; for **portal players at other schools you don't** — and 6-4-3
 (it integrates Synergy/Trackman across schools) is the candidate source.
 

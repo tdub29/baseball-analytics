@@ -20,9 +20,9 @@ deployed from [streamlit-app-1](https://github.com/tdub29/streamlit-app-1).
 
 | File | Predicts |
 |---|---|
-| `models/NCAA_STUFF_PLUS_ALL.joblib` | Stuff+, from velocity, movement, spin and release, following Thomas Nestico's [tjStuff+](https://github.com/tnestico/tjstuff_plus) design |
-| `models/whiff_model_grouped_training.joblib` | Chance a swing misses |
-| `models/rv_with_plateloc.joblib` | Run value by pitch and location, used for ideal locations |
+| `models/ncaa_stuff_plus_all_seasons.joblib` | Stuff+, from velocity, movement, spin and release, following Thomas Nestico's [tjStuff+](https://github.com/tnestico/tjstuff_plus) design |
+| `models/ncaa_whiff_by_pitcher_average.joblib` | Chance a swing misses |
+| `models/ncaa_run_value_by_location.joblib` | Run value by pitch and location, used for ideal locations |
 
 These three were trained on college TrackMan data in the
 [research notebooks](../../research/notebooks/). The [model index](../../models/README.md) covers
@@ -48,7 +48,7 @@ streamlit run streamlit_app.py
 
 The app opens at `http://localhost:8501`.
 
-The app downloads its TrackMan files from GitHub. To use another export, change `RAW_BASE_URL` in
+The app reads its files from `data/raw/`. To use another export, change `TRACKMAN_PATH` in
 `streamlit_app.py`. It needs pitcher, pitch type, date, plate location, velocity, movement and
 release columns.
 

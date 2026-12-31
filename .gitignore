@@ -50,7 +50,7 @@ __pycache__/
 
 # NOT ignored, deliberately, reversing the old repo's blanket data ban:
 #   data/**            real TrackMan and portal exports, so the apps run from a clone
-#   *.csv *.xlsx       usd_baseball_TM_master_file.csv, USDHITTINGYTD.csv and friends
+#   *.csv *.xlsx       trackman_usd_fall_2025.csv, trumedia_usd_hitting_2025.csv and friends
 #   *.txt              the stat-page pastes the parsers are tested against
 #   apps/*/models/**   the 10 trained model artifacts
 # Trevor cleared public real data and USD branding on 2026-09-12. A repo whose apps

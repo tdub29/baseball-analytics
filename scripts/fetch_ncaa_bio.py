@@ -83,7 +83,7 @@ CACHE_DIR = DATA_DIR / "ncaa_cache"
 BIO_DIR = Path(os.environ.get("NCAA_BIO_OUT_DIR", str(EXPORT_DIR / "bio")))
 _CACHE_OUT = Path(os.environ.get("NCAA_CACHE_OUT_DIR", str(CACHE_DIR)))
 
-ORG_DIR_FILE = DATA_DIR / "ncaa_org_directory_MBA.json"
+ORG_DIR_FILE = DATA_DIR / "ncaa_baseball_schools.json"
 INSTANCE_CACHE_FILE = _CACHE_OUT / "instance_ids.json"     # {school_id: {label: instance}}
 SCHOOL_ID_CACHE_FILE = _CACHE_OUT / "school_ids.json"      # {team_name: {"school_id":..,"ncaa_label":..,"how":..}}
 # alias overrides are an INPUT — always from the canonical cache dir

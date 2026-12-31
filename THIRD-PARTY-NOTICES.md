@@ -4,7 +4,7 @@ The files below were made by other people and are used under the MIT License.
 
 ## tjStuff+ model, by Thomas Nestico
 
-`apps/pitcher/models/lgbm_model_2020_2023.joblib` is an unmodified copy from
+`apps/pitcher/models/nestico_tjstuff_plus_mlb_2020_2023.joblib` is an unmodified copy from
 [tnestico/tjstuff_plus](https://github.com/tnestico/tjstuff_plus).
 
 ```

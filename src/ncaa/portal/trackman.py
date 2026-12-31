@@ -155,8 +155,8 @@ def score_pitching(df: pd.DataFrame, models_dir: Path) -> pd.DataFrame:
             f[c] = np.nan
         f[c] = pd.to_numeric(f[c], errors="coerce")
 
-    stuff_model = joblib.load(models_dir / "NCAA_STUFF_PLUS_ALL.joblib")
-    whiff_model = joblib.load(models_dir / "whiff_model_grouped_training.joblib")
+    stuff_model = joblib.load(models_dir / "ncaa_stuff_plus_all_seasons.joblib")
+    whiff_model = joblib.load(models_dir / "ncaa_whiff_by_pitcher_average.joblib")
     X = f[_STUFF_FEATURES]
     target = stuff_model.predict(X)
     z = (target - _STUFF_TARGET_MEAN) / _STUFF_TARGET_STD
@@ -243,7 +243,7 @@ def score_hitting(df: pd.DataFrame, models_dir: Path) -> pd.DataFrame:
         X = pd.DataFrame({"launch_speed": ev[ev > 0].values,
                           "launch_angle": ang[ev > 0].values})
         X["interaction"] = X["launch_speed"] * X["launch_angle"]
-        booster = _booster("xSLG_model.json")
+        booster = _booster("mlb_xslg.json")
         d.loc[ev > 0, "xslg"] = booster.predict(xgb.DMatrix(X[["launch_speed", "launch_angle", "interaction"]]))
 
     # decision value: take→no_swing model, swing→swing model. App negates plate side.
@@ -252,7 +252,7 @@ def score_hitting(df: pd.DataFrame, models_dir: Path) -> pd.DataFrame:
     d["decision_rv"] = np.nan
     if not dz.empty:
         feats = ["Platelocside", "Platelocheight", "strikes", "balls"]
-        for mask, model_name in [(~dz["swing"], "model_no_swing.json"), (dz["swing"], "model_swing.json")]:
+        for mask, model_name in [(~dz["swing"], "mlb_take_run_value.json"), (dz["swing"], "mlb_swing_run_value.json")]:
             sub = dz[mask]
             if sub.empty:
                 continue
@@ -359,7 +359,7 @@ def enrich_from_trackman(con: sqlite3.Connection, config: dict) -> dict:
     if not cfg.get("enabled"):
         return {"skipped": "trackman disabled in config"}
 
-    csv_path = cfg.get("csv") or str(ROOT / "apps" / "pitcher" / "data" / "raw" / "usd_baseball_TM_master_file.csv")
+    csv_path = cfg.get("csv") or str(ROOT / "apps" / "pitcher" / "data" / "raw" / "trackman_usd_fall_2025.csv")
     season = str(cfg.get("season", "2025"))
     create_missing = bool(cfg.get("create_missing", True))
     hit_models = Path(cfg.get("hitter_models") or (ROOT / "apps" / "hitter" / "models"))

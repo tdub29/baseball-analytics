@@ -113,17 +113,17 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../../../../.agen
    - Takes contest IDs (e.g. `6500370 6536340 6536345 6536347`), runs the Playwright scraper for each, concatenates rows.  
    - Builds **selected_games** from the first top-of-1st row per game (away = batting, home = fielding).  
    - Writes:  
-     - `real5_pbp_baseballr_style.csv` (combined PBP)  
-     - `real5_selected_games.csv` (contest_id, away_short, home_short)  
-   - Then runs the battle calc and writes `real5_battle_calc_output.txt`.
+     - `usd_2026_pbp_working.csv` (combined PBP)  
+     - `usd_2026_games_working.csv` (contest_id, away_short, home_short)  
+   - Then runs the battle calc and writes `usd_2026_battles_working.txt`.
 
 4. **Battle calc**  
    - **Script:** `baseballr_battle_calc.py`  
-   - Reads `real5_pbp_baseballr_style.csv` and `real5_selected_games.csv` from the repo-level `data/pbp/` directory.  
+   - Reads `usd_2026_pbp_working.csv` and `usd_2026_games_working.csv` from the repo-level `data/pbp/` directory.  
    - Uses **`baseballr_description_mappings`** to map `description` → reached_base, outs, total_bases, any_adv, event_category, errors, walk, HBP, strikeout.  
    - Converts to a battle-ready DataFrame (battingTeam, pitchingTeam, inn, inning_leadoff, Runs Scored, etc.).  
    - **USD identification:** any team name that is `"San Diego"`, `"San Diego Toreros"`, or starts with `"San Diego"` is normalized to **`"USD"`** so `battle_logic` (which filters on `battingTeam == "USD"` / `pitchingTeam == "USD"`) works.  
-   - For each game_id, calls **`battle_logic.compute_battle_metrics_table(game_df)`** and writes **`real5_battle_calc_output.txt`**.
+   - For each game_id, calls **`battle_logic.compute_battle_metrics_table(game_df)`** and writes **`usd_2026_battles_working.txt`**.
 
 5. **Battle logic**  
    - **Module:** `battle_logic.py`  
@@ -139,12 +139,12 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../../../../.agen
 |------|------|
 | **ncaa_pbp_playwright.py** | Fetch one NCAA play_by_play URL via Playwright; parse tables; infer inning/top_bot from outs; extract team names from `/teams/` links; write baseballr-style CSV. |
 | **fetch_multiple_ncaa_pbp.py** | Loop over contest IDs, run Playwright for each, combine PBP + selected_games, then run battle calc. |
-| **baseballr_battle_calc.py** | Load PBP + selected_games CSVs; convert to battle format (with USD normalization); run `compute_battle_metrics_table` per game; write `real5_battle_calc_output.txt`. |
+| **baseballr_battle_calc.py** | Load PBP + selected_games CSVs; convert to battle format (with USD normalization); run `compute_battle_metrics_table` per game; write `usd_2026_battles_working.txt`. |
 | **baseballr_description_mappings.py** | Map `description` text to: reached_base, is_walk, is_hit_by_pitch, is_strikeout, total_bases_from_description, count_any_adv, event_category, defensive_error_in_description, is_non_pa, etc. |
 | **battle_logic.py** | GOALS dict; `compute_battle_performance`; `compute_battle_metrics_table` (table-friendly per-game metrics); PDF/season summary helpers. |
-| **`data/pbp/real5_pbp_baseballr_style.csv`** | Combined PBP for the "real5" games. Data lives under the repo-level `data/pbp/`, never beside the code. |
-| **`data/pbp/real5_selected_games.csv`** | contest_id, away_short, home_short. |
-| **`data/pbp/validation/real5_battle_calc_output.txt`** | Human-readable battle report: per game, all 10 metrics and goal met Y/N. |
+| **`data/pbp/usd_2026_pbp_working.csv`** | Combined PBP for the "real5" games. Data lives under the repo-level `data/pbp/`, never beside the code. |
+| **`data/pbp/usd_2026_games_working.csv`** | contest_id, away_short, home_short. |
+| **`data/pbp/validation/usd_2026_battles_working.txt`** | Human-readable battle report: per game, all 10 metrics and goal met Y/N. |
 | **write_battle_pdfs.py** | The live PDF step. Reads the two CSVs, re-runs the calc, and renders `battle_pdf/season_summary.pdf` plus one `{date}_at_{opponent}.pdf` per game through `battle_logic.render_season_summary_pdf`. The retired Node version is kept for reference at `docs/samples/generate-pdf.mjs` and is no longer wired into fetch or calc. |
 | **period_stats_compare.py** | Parse pasted "Period Stats" (team stats) for a game; compute the 6 battles that period stats can support; compare to PBP battle calc (see `period_stats_vs_pbp_compare.txt`). |
 
@@ -158,7 +158,7 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../../../../.agen
   (A browser window will open for each URL; team names come from the page. Then writes the text report. Run `write_battle_pdfs.py` for the PDFs.)
 
 - **Recalc only (no fetch):**  
-  Ensure `real5_pbp_baseballr_style.csv` and `real5_selected_games.csv` are in `data/pbp/`, then from `src/ncaa/pbp/`:  
+  Ensure `usd_2026_pbp_working.csv` and `usd_2026_games_working.csv` are in `data/pbp/`, then from `src/ncaa/pbp/`:  
   `python baseballr_battle_calc.py`  
   (Writes the text report only. `python write_battle_pdfs.py` renders `battle_pdf/season_summary.pdf` and the per-game PDFs.)
 
@@ -202,7 +202,7 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../../../../.agen
 ## Summary for Agents
 
 - **Goal:** Produce **USD Baseball battle reports** (all 10 metrics per game) from **NCAA play-by-play**.  
-- **Working path:** Playwright → `ncaa_pbp_playwright.py` (single or via `fetch_multiple_ncaa_pbp.py`) → baseballr-style CSV + selected_games → `baseballr_battle_calc.py` → `real5_battle_calc_output.txt`.  
+- **Working path:** Playwright → `ncaa_pbp_playwright.py` (single or via `fetch_multiple_ncaa_pbp.py`) → baseballr-style CSV + selected_games → `baseballr_battle_calc.py` → `usd_2026_battles_working.txt`.  
 - **USD** = San Diego / San Diego Toreros (normalized to `"USD"` inside the calc).  
 - **10 battles:** B1a/B1b/B2a/B2b (leadoff; need PBP), B3a/B3b/B3c/B4/B5a/B5b (aggregate; PBP or period stats).  
 - Key fix for team names on NCAA pages: use **`a[href*="/teams/"]`** and prefer the **table row with exactly two such links** (score header) for away/home order.
@@ -214,7 +214,7 @@ Choose **solo**, **subagents**, **workflow** or **loop** per [`../../../../.agen
 This folder used to be a standalone `battles/` directory under `OneDrive - GOOD360/Documents/Python Scripts/Baseball/`, with code and CSVs side by side. It is now `src/ncaa/pbp/` inside the `baseball-analytics` repo, and the split is:
 
 - **Code** stays here in `src/ncaa/pbp/`.
-- **Data** moved to the repo-level `data/pbp/` (per-contest CSVs plus the `real5_*` set), with graded outputs under `data/pbp/validation/`.
+- **Data** moved to the repo-level `data/pbp/` (per-contest CSVs plus the `usd_2026_*` tables), with graded outputs under `data/pbp/validation/`.
 - **PDF rendering** is `write_battle_pdfs.py` in Python. The old Node `generate-pdf.mjs` is reference-only at `docs/samples/`.
 
 Any path in this guide that reads `battles/` and was missed is stale; the code is the authority.

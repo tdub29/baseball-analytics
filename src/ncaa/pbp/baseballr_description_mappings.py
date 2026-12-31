@@ -6,9 +6,9 @@ total_bases, any_adv (wild pitch / passed ball / balk / steal / error advances),
 run_scored, defensive_error, walk, hit_by_pitch, strikeout.
 
 Used by battle evaluation when data comes from baseballr-style PBP (e.g.
-real5_pbp_baseballr_style.csv). B2 (inning run attribution) and B3c (any_adv)
+usd_2026_pbp_working.csv). B2 (inning run attribution) and B3c (any_adv)
 are derived best-effort from score diff and description text; see
-real5_battle_feasibility.md.
+usd_2026_pbp_source_check.md.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
 /**
- * Generate a clean PDF table from real5_battle_calc_output.txt
+ * Generate a clean PDF table from usd_2026_battles_working.txt
  * Rows = games, columns = battles; conditional formatting by goal met (Y/N).
  * Small sample sizes (denominator <= 3) use softer fail styling so they aren't penalized heavily.
  *
  * Usage: node generate-pdf.mjs [input.txt] [output.pdf] [pbp.csv] [logo] [gameId1] [gameId2] ...
- * Default: ../../data/pbp/validation/real5_battle_calc_output.txt -> ./season_battle_report.pdf
+ * Default: ../../data/pbp/validation/usd_2026_battles_working.txt -> ./season_battle_report.pdf
  * Optional game IDs: only generate per-game PDFs for those; if omitted, generate all.
  */
 
@@ -972,11 +972,11 @@ function PerGameSingleDocument({ data, game }) {
 async function main() {
   const inputPath =
     process.argv[2] ||
-    path.join(__dirname, "../../data/pbp/validation/real5_battle_calc_output.txt");
+    path.join(__dirname, "../../data/pbp/validation/usd_2026_battles_working.txt");
   const outputPath =
     process.argv[3] || path.join(__dirname, "season_battle_report.pdf");
   const pbpCsvPath =
-    process.argv[4] || path.join(__dirname, "../../data/pbp/real5_pbp_baseballr_style.csv");
+    process.argv[4] || path.join(__dirname, "../../data/pbp/usd_2026_pbp_working.csv");
   const logoPath = path.resolve(
     process.argv[5] || path.join(__dirname, "sd_logo.png")
   );
@@ -1011,11 +1011,12 @@ async function main() {
   }
   for (const game of games) {
     const info = gameDateScore[game.id] || {};
-    const dateStr = (info.date || "").trim().replace(/\//g, "-") || game.id;
+    const [mm, dd, yyyy] = (info.date || "").trim().split("/");
+    const dateStr = yyyy ? `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}` : "";
     const opponent = opponentFromLabel(game.label);
     const opponentName = opponentTitleName(opponent);
     const safeName = [dateStr, opponentName, game.id].filter(Boolean).join("_");
-    const perGamePath = path.join(outDir, `${safeName}_Battle_report.pdf`);
+    const perGamePath = path.join(outDir, `${safeName}.pdf`);
     const perGameDoc = React.createElement(PerGameSingleDocument, {
       data,
       game,

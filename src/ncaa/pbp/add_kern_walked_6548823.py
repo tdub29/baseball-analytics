@@ -1,6 +1,6 @@
 """
 One-time script: Insert missing play "Kern walked." (top of 7th) for game 6548823
-into real5_pbp_baseballr_style.csv with all columns correct for battle calc.
+into usd_2026_pbp_working.csv with all columns correct for battle calc.
 Run from battles/ with the CSV closed.
 
   python add_kern_walked_6548823.py
@@ -11,7 +11,7 @@ import pandas as pd
 
 from ncaa.pbp import DATA_DIR
 
-CSV = DATA_DIR / "real5_pbp_baseballr_style.csv"
+CSV = DATA_DIR / "usd_2026_pbp_working.csv"
 
 # All columns set so battle calc counts: leadoff (inning_leadoff=1), reached_base, walk (event_category, is_walk), is_pa
 ROW = {

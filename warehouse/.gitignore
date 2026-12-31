@@ -28,6 +28,7 @@ profiles.yml
 # Full Trackman master / full 6-4-3 exports / the SQLite DB (if symlinked here):
 full_data/
 *master_file*.csv
+*trackman_usd_*.csv
 *pitchers_2025*.csv
 *hitters_2025*.csv
 *.db
