@@ -17,6 +17,8 @@ SRC <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = 
 if (is.na(SRC) || SRC == "") SRC <- "research/r/mlb"
 for (f in c("ingest.R", "gamelogs.R", "windows.R", "retro.R", "matchup.R")) source(file.path(SRC, f))
 mode <- commandArgs(TRUE)[1]; stopifnot(mode %in% c("validation", "test", "forward"))
+if (mode == "forward")
+  message("Original October reconstruction only. For the pregame comparison use pregame_fit.R.")
 TAG <- Sys.getenv("OUT_TAG", "")                       # e.g. "-dayahead" for projected-lineup features
 RECAL <- Sys.getenv("RECAL", "0") == "1"               # 1: recalibrate the best variant on its 2017-2020 walk-forward predictions
 out_md <- file.path(SRC, "results", sprintf("matchup-model%s-%s.md", TAG, mode))

@@ -2,7 +2,8 @@
 # Build per-game matchup features for 2016-2025 from Retrosheet plate appearances.
 #
 #   Rscript research/r/mlb/matchup_build.R            # writes data/mlb/matchup/features.rds
-#   FORWARD=1 FEAT_OUT=data/mlb/matchup/features-forward.rds Rscript research/r/mlb/matchup_build.R
+#   REPLAY_OCTOBER=1 FORWARD=1 FEAT_OUT=data/mlb/matchup/features-forward.rds Rscript research/r/mlb/matchup_build.R
+# For pregame work use pregame_build.R instead. October inputs include later participation.
 #
 # FORWARD=1 (FORWARD-PLAN.md) adds the 2026 season from MLB StatsAPI (statsapi_pa.R, parity-checked
 # on 2025) after Retrosheet 2015-2025, so 2026 games get features; every input stays as of the game.
@@ -30,11 +31,29 @@ if (FORWARD && FEAT_OUT == "data/mlb/matchup/features.rds") stop("FORWARD=1 need
 if (FORWARD && STARTER_MODE == "probable") stop("STARTER_MODE=probable has no 2026 probables (fetch_pregame_probables.py stops at 2025)")
 K_GRID <- Sys.getenv("K_GRID", "")                 # CSV of k_cfg() multipliers (id, m_pit, m_bat, m_rel_bb): one extra features file per row
 K_SPLIT_BAT <- 600; K_SPLIT_PIT <- 600; TEAM_PA <- 38.3
+PREGAME <- nzchar(Sys.getenv("PREGAME_DIR"))
+if (PREGAME) {
+  setDTthreads(3)
+  source(file.path(SRC, "pregame_inputs.R"))
+  stopifnot(FORWARD, LINEUP_MODE == "projected", STARTER_MODE == "rotation", ASOF_LAG == 1L,
+            K_SET == "v2", !SWITCH, !PIT_SC, !BB_REGIME, HIT_X == 0, !nzchar(K_GRID),
+            !nzchar(Sys.getenv("TAMPER_FROM")), !nzchar(Sys.getenv("TRUNCATE_FROM")))
+  FEAT_OUT <- file.path(Sys.getenv("PREGAME_DIR"), "features.rds")
+} else if (FORWARD && Sys.getenv("REPLAY_OCTOBER") != "1") {
+  stop("Historical reconstruction only. Use pregame_build.R for pregame research, or REPLAY_OCTOBER=1 to reproduce the original study.")
+}
 dir.create("data/mlb/matchup", showWarnings = FALSE, recursive = TRUE)
 
 P <- rbindlist(lapply(2015:2025, retro_pa))
 G <- rbindlist(lapply(2015:2025, retro_games))
-if (FORWARD) {                                     # same columns and coding as retro_pa() and retro_games()
+if (PREGAME) {
+  history <- historical_inputs(P, G, Sys.getenv("PREGAME_DIR"))
+  P <- history$plays
+  G <- history$games
+  targets <- history$targets
+  rm(history)
+  gc()
+} else if (FORWARD) {                              # same columns and coding as retro_pa() and retro_games()
   for (f in c("gamelogs.R", "statsapi_pa.R")) source(file.path(SRC, f))   # gamelogs.R: retry()
   P <- rbind(P, statsapi_pa(2026)); G <- rbind(G, statsapi_games(2026))
 }
@@ -133,6 +152,15 @@ sp <- first[, .(sp = pitcher[1], sp_hand = pithand[1]), by = .(gid, pitteam)]   
 # the timecode: it equals the cached schedule's on all 14,580 team-games in 2017-2019, and 63 of
 # 39,967 differ from the actual starter, so it is not backfilled to who started. Past games'
 # starters (sp) stay actual: they were known then.
+if (PREGAME) {
+  # Only past games can supply identities. No target participation, weather or score.
+  projected <- pregame_players(targets, G, lineup, sp)
+  sp_tgt <- projected$starters
+  lineup <- projected$lineup
+  fwrite(projected$evidence, file.path(Sys.getenv("PREGAME_DIR"), "projection_sources.csv"))
+  games <- targets
+  rm(projected)
+} else {
 sp_tgt <- sp
 if (STARTER_MODE != "actual") {
   st <- merge(sp, G[, .(gid, Date, season)], by = "gid")
@@ -189,6 +217,7 @@ if (LINEUP_MODE == "projected") {
   message("projected lineups for ", uniqueN(lineup[, .(gid, batteam)]), " team-games")
 }
 games <- G[season >= 2016, .(gid, Date, season, site, visteam, hometeam, temp, winddir, windspeed, umphome, vruns, hruns)]
+}
 games[, t := season_day(Date, season, as.data.frame(bounds))]
 
 L <- merge(lineup, games[, .(gid, Date, season, t, site, hometeam, visteam)], by = "gid")
@@ -200,6 +229,12 @@ L <- L[!is.na(batter)]
 L[, `:=`(side_vL = ifelse(sw, "R", bathand), side_vR = ifelse(sw, "L", bathand))]
 L[sw == TRUE, bathand := ifelse(sp_hand %in% "L", "R", "L")]
 message("lineup slots: ", nrow(L), "; switch hitters ", sum(L$sw))
+if (PREGAME) {
+  stopifnot(nrow(L) == 18L * nrow(games), !anyNA(L$sp), !anyNA(L$sp_hand),
+            all(L[, .N, by = .(gid, side)]$N == 9L))
+  rm(first, Px, Ph)
+  gc()
+}
 
 # As-of query date and in-season day for every slot: asof_decay() and the bullpen window use events
 # dated qd - 1 or earlier. Park factors need no shift: they come from the three prior seasons.

@@ -14,6 +14,9 @@ The frozen forecast reconstructs lineups from the first nine distinct hitters wh
 
 ## Local build
 
+For a separate historical comparison using only prior games to forecast the players,
+see the [M5 pregame replay](../r/mlb/PREGAME.md). It needs this local database.
+
 Use a private working directory outside the public checkout, a local Docker engine, Python 3.12 and curl with parallel byte-range support. This is an immutable release. Use a separate database and data directory if the inputs or definitions change. No MLB downloader is included. Supply the existing cached feeds and original frozen key file under the MLB data root. The optional plate export also needs the project's canonical `personal-site/_slides/render_sports.py` checkout and its fonts.
 
 Run from this directory in PowerShell. Set `$mlb` to the local MLB data directory and `$work` to the private working directory.
