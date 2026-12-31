@@ -1,6 +1,6 @@
 # Model provenance
 
-Ten trained artifacts ship with this repo. Nine were trained here and one is Thomas Nestico's. They stay next to the app that loads them
+Ten trained artifacts ship with this repo. One is Thomas Nestico's, marked below. They stay next to the app that loads them
 (`apps/hitter/models/`, `apps/pitcher/models/`) because both Streamlit apps resolve them by
 relative path; moving them to a central `models/` tree would buy tidiness and cost a working
 clone. This file is the index instead.
@@ -37,9 +37,7 @@ The Stuff+, whiff and plate-location models are trained on NCAA TrackMan. The xS
 swing-decision models come out of the MLB Statcast notebooks and are applied to NCAA TrackMan in
 the hitter app.
 
-## What is missing, stated rather than inferred
+## Models without a file here
 
-No serialized artifact ships for the MLB-only research (`armangle` beyond the XGBoost dump,
- `predicting_shoulder_coord`, `Pitcher_scouting_report`). Those notebooks fit models inline
-and were never dumped, so the notebook is the artifact. Retraining requires the Statcast pull the
-notebook opens with.
+`predicting_shoulder_coord` saves `shoulder_loc.joblib`, which `Pitcher_scouting_report` loads. That
+file is not in this repo. To retrain it, run the Statcast pull the notebook opens with.

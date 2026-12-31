@@ -17,7 +17,6 @@ exposures:
       - ref('mart_pitcher_arsenal')
     owner:
       name: Trevor White
-      email: trevwhite1329@gmail.com
 
   - name: hitter_app
     label: "Hitter App (xSLG / decision value)"
@@ -31,7 +30,6 @@ exposures:
       - ref('mart_hitter_season')
     owner:
       name: Trevor White
-      email: trevwhite1329@gmail.com
 
   - name: hot_board
     label: "Transfer-portal Hot Board"
@@ -49,7 +47,6 @@ exposures:
       - ref('dim_pitcher')
     owner:
       name: Trevor White
-      email: trevwhite1329@gmail.com
 
   - name: pdf_scouting_reports
     label: "PDF Scouting Reports"
@@ -65,4 +62,3 @@ exposures:
       - ref('dim_pitch_type')
     owner:
       name: Trevor White
-      email: trevwhite1329@gmail.com

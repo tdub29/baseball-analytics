@@ -53,7 +53,6 @@ flowchart LR
     INT --> FCT
     INT --> DP
     INT --> DG
-    INT --> MPS
     FCT --> MPS
 
     MARS --> EXP[exposures:<br/>apps/pitcher, apps/hitter<br/>hot-board, PDF reports]
@@ -104,5 +103,5 @@ dbt build --profiles-dir . --full-refresh --vars '{
 - **Matching pitchers:** every pitch must belong to a known pitcher.
 - **Same answer as Python:** pitch-weighted Stuff+ is worked out a second way and must equal the
   season table. It was also checked against the original Python function on real USD pitchers.
-- **Standard checks:** keys are unique and present, categories and ranges are valid, and tables join
-  cleanly. Column contracts are enforced on the fact table and the dimensions.
+- **Standard checks:** keys are unique and present, and categories and ranges are valid. Column
+  contracts are enforced on the fact table and the dimensions.

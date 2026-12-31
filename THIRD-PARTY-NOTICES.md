@@ -1,6 +1,6 @@
 # Third-party notices
 
-Two files in this repository were made by other people and are used under the MIT License.
+The files below were made by other people and are used under the MIT License.
 
 ## tjStuff+ model, by Thomas Nestico
 

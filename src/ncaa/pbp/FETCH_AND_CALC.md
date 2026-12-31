@@ -9,10 +9,12 @@ Uses a real browser through [Playwright](setup_playwright.md), because the site 
 requests.
 
 ```bash
-python src/ncaa/pbp/fetch_multiple_ncaa_pbp.py 6536340 6536345 6536347
+python src/ncaa/pbp/fetch_multiple_ncaa_pbp.py --refresh 6536340 6536345 6536347
 ```
 
-This writes `real5_pbp_baseballr_style.csv` and `real5_selected_games.csv` in `data/pbp/`.
+This adds the games to `real5_pbp_baseballr_style.csv` and `real5_selected_games.csv` in `data/pbp/`,
+then scores every game there. IDs already in those files are skipped unless you pass `--refresh`, as
+here.
 
 To list USD's 2026 schedule with game IDs, use the R package `baseballr`:
 

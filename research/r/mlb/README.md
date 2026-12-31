@@ -46,9 +46,10 @@ flowchart LR
 
 - **Past data only.** Player histories stop before the game being forecast. A
   [tamper test](results/leakage-tamper.md) of the 2017 to 2025 model shuffles every outcome from a
-  cutoff date onward and checks that earlier features and forecasts do not change.
-- **Metrics set in advance.** Each study's data split, metrics and decision rules are written in its plan
-  file before the test seasons are scored.
+  cutoff date onward and checks that earlier features and forecasts do not change. Lineups in the
+  scored tests are the first nine hitters who batted, which can differ from the posted order.
+- **Metrics set in advance.** For studies with test seasons, the data split, metrics and
+  decision rules are written in a plan file before those seasons are scored.
 - **Locked tests.** The main test scripts refuse to rerun a scored season by default, and the 2026
   script checks file hashes before it starts.
 - **Intervals by team-season.** Comparisons are paired game by game, with intervals that resample
