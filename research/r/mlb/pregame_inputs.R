@@ -102,6 +102,59 @@ pregame_players <- function(targets, games, hitters, sp) {
        lineup = order[, src := NULL], evidence = sources)
 }
 
+# MLB's listed starter and the opening batting order for every game since 2016.
+# The listing is the schedule's last stored probable. It is not rewritten to whoever
+# pitched, so a late scratch stays listed. The order is the nine who started, never
+# who later batted. Neither archive records when it was posted.
+posted_players <- function(G) {
+  source(file.path(SRC, "statsapi_pa.R"), local = TRUE)
+  person <- as.data.table(readRDS(REGISTER))
+  person <- person[!is.na(key_mlbam) & !is.na(key_retro) & key_retro != "",
+                   .(mlbam = as.integer(key_mlbam), retro = key_retro)]
+  cache <- rbindlist(lapply(list.files("data/mlb/raw/statsapi_lineups", "^20(1[6-9]|2[0-6])-.*[.]rds$",
+                                       full.names = TRUE), function(f) as.data.table(readRDS(f))))
+  cache[, Date := as.Date(Date)]
+  # Final scores only pair the two archives' keys for the same past game.
+  keys <- pk_crosswalk(G[season %in% 2016:2025, .(gid, Date = played, hometeam, visteam, hruns, vruns)],
+                       cache[, .(game_pk, Date, home_id, away_id, home_score, away_score)])
+  keys <- rbind(keys, G[season == 2026, .(gid, game_pk)])
+  cache <- merge(merge(cache, keys, by = "game_pk"), G[, .(gid, season, hometeam, visteam)], by = "gid")
+  stopifnot(!anyDuplicated(cache$gid), sum(cache$season == 2026) == 2429L)
+  starters <- rbind(cache[, .(gid, pitteam = hometeam, id = home_sp)], cache[, .(gid, pitteam = visteam, id = away_sp)])
+  starters <- starters[!is.na(id), .(gid, pitteam, sp = to_retro(id, person))]
+  slots <- paste0("start_l", 1:9)
+  past <- rbindlist(lapply(2016:2025, function(yr)
+    fread(retro_file(yr, "teamstats"), select = c("gid", "team", "stattype", "gametype", slots))))
+  past <- melt(past[gametype == "regular" & stattype == "value"], id.vars = c("gid", "team"),
+               measure.vars = slots, value.name = "batter")
+  past <- past[, .(gid, batteam = canonical_club(team), slot = as.integer(sub("start_l", "", variable)), batter)]
+  now <- rbindlist(lapply(c("home", "away"), function(s) rbindlist(lapply(1:9, function(i)
+    cache[season == 2026, .(gid, batteam = if (s == "home") hometeam else visteam, slot = i,
+                            batter = to_retro(get(paste0(s, "_bat", i)), person))]))))
+  list(starters = starters, order = rbind(past, now))
+}
+
+# Swap posted names into a projection. Plays supply only fixed handedness, never identity.
+name_players <- function(targets, projected, listed, order, plays) {
+  throws <- plays[, .N, by = .(sp = pitcher, pithand)][order(-N)][!duplicated(sp)]
+  bats <- plays[, .N, by = .(season, batter, bathand)][order(-N)]
+  ever <- bats[, .(N = sum(N)), by = .(batter, bathand)][order(-N)][!duplicated(batter)]
+  bats <- bats[!duplicated(bats[, .(season, batter)])]
+  starters <- copy(projected$starters)
+  starters[listed, on = .(gid, pitteam), named := i.sp]
+  starters[!is.na(named), `:=`(sp = named, sp_hand = fcoalesce(throws$pithand[match(named, throws$sp)], "R"))]
+  evidence <- copy(projected$evidence)
+  evidence[starters, on = .(gid, pitteam), `:=`(used_sp = i.sp, used_hand = i.sp_hand, listed = !is.na(i.named))]
+  slots <- merge(order, targets[, .(gid, season)], by = "gid")
+  slots[bats, on = .(season, batter), bathand := i.bathand]
+  slots[is.na(bathand), bathand := fcoalesce(ever$bathand[match(batter, ever$batter)], "R")]
+  stopifnot(nrow(slots) == 18L * nrow(targets), !anyDuplicated(slots[, .(gid, batteam, slot)]),
+            !anyDuplicated(slots[, .(gid, batter)]), !anyNA(slots$batter), all(nzchar(slots$batter)),
+            nrow(starters) == 2L * nrow(targets), !anyNA(starters$sp))
+  list(starters = starters[, .(gid, pitteam, sp, sp_hand)],
+       lineup = slots[, .(gid, batteam, batter, bathand, seq = slot, slot, sw = FALSE)], evidence = evidence)
+}
+
 # The replay reads the already parsed archive. Never refresh the feeds implicitly.
 historical_inputs <- function(P, G, out) {
   source(file.path(SRC, "statsapi_pa.R"), local = TRUE)

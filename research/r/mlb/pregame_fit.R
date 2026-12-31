@@ -11,7 +11,7 @@ for (f in c("windows.R", "retro.R", "matchup.R", "pregame_inputs.R")) source(fil
 F <- readRDS(file.path(out, "features.rds"))
 G <- fread(file.path(out, "completed.csv"))
 G[, `:=`(Date = as.Date(Date), played = as.Date(played))]
-stopifnot(identical(attr(F, "asof_lag"), 1L), identical(attr(F, "starter_mode"), "rotation"),
+stopifnot(identical(attr(F, "asof_lag"), 1L), attr(F, "starter_mode") %in% c("rotation", "listed"),
           !anyDuplicated(F$gid), !anyDuplicated(G$gid), setequal(F$gid, G[season >= 2016, gid]),
           !any(c("hruns", "vruns", "y", "close") %in% names(F)),
           all(F$slots_home == 9 & F$slots_away == 9))
