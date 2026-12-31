@@ -141,7 +141,7 @@ message("plate appearances: ", nrow(P))
 
 # --- who started: first nine batters and first pitcher for each side of each game ----------
 first <- P[order(gid, seq)]
-lineup <- first[, .SD[!duplicated(batter)][1:9], by = .(gid, batteam), .SDcols = c("batter", "bathand", "seq", "sw")]
+lineup <- unique(first, by = c("gid", "batteam", "batter"))[, .(gid, batteam, batter, bathand, seq, sw)][rowid(gid, batteam) <= 9L]
 lineup[, slot := seq_len(.N), by = .(gid, batteam)]
 sp <- first[, .(sp = pitcher[1], sp_hand = pithand[1]), by = .(gid, pitteam)]   # who actually started each past game
 # The starter each lineup faces (sp_tgt). STARTER_MODE "actual": the first pitcher in the Retrosheet

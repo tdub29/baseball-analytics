@@ -103,6 +103,7 @@ season_day <- function(dates, seasons, bounds) {
 
 #' Season bounds plus any target season that has no finished game yet: it starts on its first target date.
 add_season <- function(bounds, targets) {
+  if (all(targets$season %in% bounds$season)) return(as.data.frame(bounds))
   new <- data.table::as.data.table(targets)[!season %in% bounds$season, .(start = min(Date), end = max(Date)), by = season]
   as.data.frame(rbind(data.table::as.data.table(bounds), new))
 }
