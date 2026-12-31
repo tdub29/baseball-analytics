@@ -26,10 +26,35 @@ starter_index <- function(day, year, previous, played, years, names) {
   stop("No eligible rotation")
 }
 
+# Reproduce the rotation advancement in rotation_starters(known = 2).
+# The prior date's games have started, but their identities and results
+# are embargoed. Each synthetic entry points back to its eligible source.
+advance_rotation <- function(day, year, previous, played, years, names, turns) {
+  if (!turns) return(starter_index(day, year, previous, played, years, names))
+  origin <- previous
+  d <- played[previous]
+  s <- years[previous]
+  pitchers <- names[previous]
+  for (step in seq_len(turns)) {
+    j <- starter_index(day - 1L, year, seq_along(d), d, s, pitchers)
+    origin <- c(origin, origin[j])
+    d <- c(d, day - 1L)
+    s <- c(s, year)
+    pitchers <- c(pitchers, pitchers[j])
+  }
+  origin[starter_index(day, year, seq_along(d), d, s, pitchers)]
+}
+
 pregame_players <- function(targets, games, hitters, sp) {
   schedule <- rbind(targets[, .(gid, Date, season, team = hometeam, opponent = visteam)],
                     targets[, .(gid, Date, season, team = visteam, opponent = hometeam)])
   hist <- merge(sp, games[, .(gid, played, released = Date, season)], by = "gid")
+  # Do not derive the schedule from play-by-play participation.
+  calendar <- rbind(games[, .(team = hometeam, played, season)],
+                    games[, .(team = visteam, played, season)])
+  previous_dates <- calendar[, .(turns = .N), by = .(team, season, Date = played + 1L)]
+  schedule[previous_dates, on = .(team, season, Date), turns := i.turns]
+  schedule[is.na(turns), turns := 0L]
   setorder(hist, pitteam, played, gid)
   by_club <- split(hist, hist$pitteam)
   starts <- rbindlist(lapply(split(schedule, schedule$team), function(tg) {
@@ -39,10 +64,10 @@ pregame_players <- function(targets, games, hitters, sp) {
     days <- as.integer(h$played)
     ids <- vapply(seq_len(nrow(tg)), function(i) {
       use <- which(ends < when[i] - 1L & h$season >= tg$season[i] - 1L)
-      starter_index(when[i], tg$season[i], use, days, h$season, h$sp)
+      advance_rotation(when[i], tg$season[i], use, days, h$season, h$sp, tg$turns[i])
     }, integer(1))
     data.table(gid = tg$gid, pitteam = tg$team, batteam = tg$opponent,
-               Date = tg$Date, sp = h$sp[ids], sp_hand = h$sp_hand[ids],
+               Date = tg$Date, turns = tg$turns, sp = h$sp[ids], sp_hand = h$sp_hand[ids],
                pitcher_src = h$gid[ids], pitcher_final = h$released[ids])
   }))
   # A previous game's first nine are a proxy for its batting order, never

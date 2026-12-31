@@ -24,7 +24,11 @@ Historical corrections and actual publication delays cannot be reconstructed
 from these final archives.
 
 Project a starter from the last six available starts using rest, with the
-previous season's rotation as fallback. Select the most recent eligible
+previous season's rotation as fallback. For each game started yesterday,
+advance the rotation with a simulated pitcher. Only the count of prior-day
+games is available from that day. The pitcher, plays and result remain
+hidden. Both games of a doubleheader use the same rotation estimate.
+Select the most recent eligible
 game against that projected throwing hand, or the last eligible game if
 the team has yet to face that hand. Its first nine distinct qualifying
 hitters are a proxy for the next order. They need no target-game appearances.
