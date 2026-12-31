@@ -31,23 +31,17 @@ import matplotlib.dates as mdates
 ############################################
 # Load Machine Learning Models
 ############################################
-booster = xgb.Booster()
-booster.load_model('models/xSLG_model.json')
+@st.cache_resource  # Streamlit reruns this file on every click; load each model once
+def load_model(path):
+    booster = xgb.Booster()
+    booster.load_model(path)
+    model = xgb.XGBRegressor()
+    model._Booster = booster  # Assign the booster to the regressor
+    return model
 
-best_model = xgb.XGBRegressor()
-best_model._Booster = booster  # Assign the booster to the regressor
-
-# Load the No-Swing model (JSON)
-no_swing_booster = xgb.Booster()
-no_swing_booster.load_model('models/model_no_swing.json')
-model_no_swing = xgb.XGBRegressor()
-model_no_swing._Booster = no_swing_booster
-
-# Load the Swing model (JSON)
-swing_booster = xgb.Booster()
-swing_booster.load_model('models/model_swing.json')
-model_swing = xgb.XGBRegressor()
-model_swing._Booster = swing_booster
+best_model = load_model('models/xSLG_model.json')
+model_no_swing = load_model('models/model_no_swing.json')
+model_swing = load_model('models/model_swing.json')
 
 ############################################
 # Custom Color Palette and Plot Styling
@@ -83,9 +77,14 @@ sns.set_theme(
 # Load CSV With New Column Names and Rename Accordingly
 ############################################
 # (Update file_path to your new CSV source if needed)
-file_path =  "https://raw.githubusercontent.com/tdub29/streamlit-app-1/refs/heads/main/usd_baseball_TM_master_file.csv"
+file_path =  "https://raw.githubusercontent.com/tdub29/streamlit-app-1/refs/heads/main/data/raw/usd_baseball_TM_master_file.csv"
 #"https://raw.githubusercontent.com/tdub29/hitterapp/refs/heads/main/USDHITTINGYTD.csv"
-df = pd.read_csv(file_path)
+
+@st.cache_data(ttl=3600)  # refetch hourly, so new games show up without a restart
+def load_csv(path):
+    return pd.read_csv(path)
+
+df = load_csv(file_path)
 
 # Use a mapping dictionary to rename new columns to the ones the code expects:
 # (All keys are assumed case-insensitive; adjust if needed.)

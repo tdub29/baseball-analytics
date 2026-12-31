@@ -359,11 +359,11 @@ def enrich_from_trackman(con: sqlite3.Connection, config: dict) -> dict:
     if not cfg.get("enabled"):
         return {"skipped": "trackman disabled in config"}
 
-    csv_path = cfg.get("csv") or str(ROOT / "pitcher-app" / "data" / "raw" / "usd_baseball_TM_master_file.csv")
+    csv_path = cfg.get("csv") or str(ROOT / "apps" / "pitcher" / "data" / "raw" / "usd_baseball_TM_master_file.csv")
     season = str(cfg.get("season", "2025"))
     create_missing = bool(cfg.get("create_missing", True))
-    hit_models = Path(cfg.get("hitter_models") or (ROOT / "hitter-app" / "models"))
-    pit_models = Path(cfg.get("pitcher_models") or (ROOT / "pitcher-app" / "models"))
+    hit_models = Path(cfg.get("hitter_models") or (ROOT / "apps" / "hitter" / "models"))
+    pit_models = Path(cfg.get("pitcher_models") or (ROOT / "apps" / "pitcher" / "models"))
     do_hit = cfg.get("hitting", True)
     do_pit = cfg.get("pitching", True)
 

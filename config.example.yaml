@@ -61,13 +61,13 @@ enrichment:
     divisions: [1]
   trackman:                 # score TrackMan pitch-by-pitch with the hitter/pitcher app models
     enabled: false          # needs: pip install xgboost scikit-learn lightgbm joblib
-    csv: ""                 # path or URL to a TrackMan export; default = pitcher-app master file
+    csv: ""                 # path or URL to a TrackMan export; default = apps/pitcher master file
     season: "2025"
-    hitting: true           # xSLG + decision value (hitter-app XGBoost models)
-    pitching: true          # TJ Stuff+ + xWhiff (pitcher-app sklearn/LightGBM models)
+    hitting: true           # xSLG + decision value (apps/hitter XGBoost models)
+    pitching: true          # TJ Stuff+ + xWhiff (apps/pitcher sklearn/LightGBM models)
     create_missing: true    # create player rows for names not yet in the DB
-    # hitter_models: hitter-app/models     # override if models live elsewhere
-    # pitcher_models: pitcher-app/models
+    # hitter_models: apps/hitter/models     # override if models live elsewhere
+    # pitcher_models: apps/pitcher/models
   ncaa_api:
     enabled: false
     base_url: "http://localhost:3000"   # self-hosted henrygd/ncaa-api
