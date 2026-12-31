@@ -47,7 +47,8 @@ dir.create("data/mlb/matchup", showWarnings = FALSE, recursive = TRUE)
 P <- rbindlist(lapply(2015:2025, retro_pa))
 G <- rbindlist(lapply(2015:2025, retro_games))
 if (PREGAME) {
-  history <- historical_inputs(P, G, Sys.getenv("PREGAME_DIR"))
+  TODAY <- nzchar(Sys.getenv("PREGAME_DAY"))      # pregame_today.R: one day's games instead of the replay
+  history <- (if (TODAY) todays_inputs else historical_inputs)(P, G, Sys.getenv("PREGAME_DIR"))
   P <- history$plays
   G <- history$games
   targets <- history$targets
@@ -64,6 +65,7 @@ if (nzchar(Sys.getenv("TRUNCATE_FROM"))) {         # participation test (leakage
   D_TRUNC <- as.Date(Sys.getenv("TRUNCATE_FROM")); P <- P[Date < D_TRUNC]; G <- G[Date < D_TRUNC]
 }
 bounds <- P[, .(start = min(Date), end = max(Date)), by = season]
+if (PREGAME) bounds <- add_season(bounds, targets)
 P[, t := season_day(Date, season, as.data.frame(bounds))]
 P <- outcome_matrix(P)
 P[, pithand := ifelse(pithand %in% c("L", "R"), pithand, "R")]
@@ -72,7 +74,7 @@ P[, pithand := ifelse(pithand %in% c("L", "R"), pithand, "R")]
 P[, sw := SWITCH & bathand %in% "B"]
 P[, bathand := ifelse(sw, ifelse(pithand == "L", "R", "L"), ifelse(bathand %in% c("L", "R"), bathand, "R"))]
 P[, plat := bathand != pithand]                    # platoon advantage, the league prior of a switch hitter
-PF <- park_table(P)
+PF <- park_table(P, seasons = sort(unique(c(P$season, if (PREGAME) targets$season))))
 Pn <- park_neutral(P, PF)
 # Pitchers are judged on expected outcomes of their batted balls (the xFIP/SIERA idea): each ball in
 # play is replaced by the league outcome mix for its type (ground ball, fly, liner, popup) over the
@@ -154,8 +156,9 @@ sp <- first[, .(sp = pitcher[1], sp_hand = pithand[1]), by = .(gid, pitteam)]   
 # starters (sp) stay actual: they were known then.
 if (PREGAME) {
   # Only past games or posted listings can supply identities. No later participation, weather or score.
-  projected <- pregame_players(targets, G, lineup, sp)
-  if (STARTER_MODE == "listed") {                  # the projection stays only where MLB listed no starter
+  projected <- if (TODAY) todays_players(targets, G, lineup, sp, Sys.getenv("PREGAME_DIR")) else
+    pregame_players(targets, G, lineup, sp)
+  if (STARTER_MODE == "listed" && !TODAY) {                  # the projection stays only where MLB listed no starter
     posted <- posted_players(G)
     projected <- name_players(targets, projected, posted$starters, posted$order, P)
   }

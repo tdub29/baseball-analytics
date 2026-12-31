@@ -42,8 +42,7 @@ outcome_matrix <- function(P) {
 }
 
 #' Park factor per (site, batter side, outcome) from the three prior seasons, shrunk toward 1.
-park_table <- function(P, m = 4000) {
-  seasons <- sort(unique(P$season))
+park_table <- function(P, m = 4000, seasons = sort(unique(P$season))) {
   data.table::rbindlist(lapply(seasons, function(S) {
     x <- P[P$season %in% (S - 3):(S - 1), ]
     if (!nrow(x)) return(NULL)
@@ -193,7 +192,7 @@ der_gap <- function(games, lag = 0, forward = FALSE, replay = NULL) {
     stopifnot(forward, lag == 1L)
     G <- data.table::fread(file.path(replay, "completed.csv"))
     G[, Date := as.Date(Date)]
-    BND <- as.data.frame(G[, .(start = min(Date), end = max(Date)), by = season])
+    BND <- add_season(G[, .(start = min(Date), end = max(Date)), by = season], games)
     der <- readRDS(file.path(replay, "defense.rds"))
     TD <- TR <- ""
   } else {
@@ -221,7 +220,7 @@ der_gap <- function(games, lag = 0, forward = FALSE, replay = NULL) {
   if (nzchar(TR)) roe <- roe[gid %in% G$gid]
   der <- merge(der, roe, by = c("gid", "team"), all.x = TRUE)
   der[is.na(roe), roe := 0][, outs := outs - roe]
-  pf <- data.table::rbindlist(lapply(2015:(if (forward) 2026 else 2025), function(S) {
+  pf <- data.table::rbindlist(lapply(2015:(if (forward) max(2026, games$season) else 2025), function(S) {
     x <- der[season %in% (S - 3):(S - 1)]
     if (!nrow(x)) return(NULL)
     lg <- sum(x$outs) / sum(x$bip)

@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
 # Run from the checkout with the local MLB data. Only output to an isolated replay folder.
-# Second argument "listed": MLB's listed starters and opening batting orders instead of projections.
+# Uses MLB's listed starters and the opening batting orders. Second argument "rotation": guess both from past games.
 args <- commandArgs(TRUE)
-stopifnot(length(args) %in% 1:2, length(args) == 1L || args[2] == "listed")
-listed <- length(args) == 2L
+stopifnot(length(args) %in% 1:2, length(args) == 1L || args[2] == "rotation")
+listed <- length(args) == 1L
 out <- normalizePath(args[1], mustWork = TRUE)
 src <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))
 stopifnot(file.exists(file.path(out, "market.csv")),

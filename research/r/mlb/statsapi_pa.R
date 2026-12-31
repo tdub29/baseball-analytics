@@ -146,20 +146,30 @@ parse_feed <- function(path) {
     usedh = "DH" %in% pos, temp = suppressWarnings(as.integer(w$temp %||% NA)), wind = w$wind %||% NA_character_,
     condition = w$condition %||% NA_character_, ump_id = if (length(hp)) hp[[1]]$official$id else NA_integer_,
     vruns = as.integer(ld$linescore$teams$away$runs), hruns = as.integer(ld$linescore$teams$home$runs))
+  # The day the whole game was over in Eastern time, later than its date after midnight or a suspension.
+  utc <- function(x) as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%OSZ", tz = "UTC")
+  eastern <- function(x) as.Date(format(x, tz = "America/New_York", format = "%Y-%m-%d"))
+  ends <- unlist(lapply(ld$plays$allPlays, function(p)
+    c(p$playEndTime, p$about$endTime, unlist(lapply(p$playEvents, `[[`, "endTime")))))
+  game[, completed := max(Date, eastern(max(utc(ends), na.rm = TRUE)), as.Date(gd$datetime$resumeDate %||% NA),
+                          eastern(utc(gd$datetime$resumeDateTime %||% NA)), na.rm = TRUE)]
   if (nrow(pa)) pa[, game_pk := game$game_pk]
   list(pa = pa, game = game)
 }
 
-#' Parsed feeds for a season (StatsAPI ids, raw weather), cached; re-parsed when new games land.
+#' Parsed feeds for a season (StatsAPI ids, raw weather), cached; only newly finished games are parsed.
 statsapi_parsed <- function(season) {
   out <- file.path(FEED_DIR, sprintf("parsed_%d.rds", season))
   pks <- fetch_feeds(season)
-  if (file.exists(out)) { x <- readRDS(out); if (setequal(x$games$game_pk, pks)) return(x) }
-  parts <- lapply(seq_along(pks), function(i) {
-    if (i %% 250 == 0) message(season, ": parsed ", i, " of ", length(pks))
-    parse_feed(feed_path(season, pks[i]))
+  old <- if (file.exists(out)) readRDS(out) else list(pa = data.table::data.table(), games = data.table::data.table(game_pk = integer()))
+  if (setequal(old$games$game_pk, pks)) return(old)
+  todo <- setdiff(pks, old$games$game_pk)
+  parts <- lapply(seq_along(todo), function(i) {
+    if (i %% 250 == 0) message(season, ": parsed ", i, " of ", length(todo))
+    parse_feed(feed_path(season, todo[i]))
   })
-  x <- list(pa = data.table::rbindlist(lapply(parts, `[[`, "pa")), games = data.table::rbindlist(lapply(parts, `[[`, "game")))
+  join <- function(a, part) data.table::rbindlist(c(list(a), lapply(parts, `[[`, part)), fill = TRUE)[game_pk %in% pks]
+  x <- list(pa = join(old$pa, "pa"), games = join(old$games, "game"))
   saveRDS(x, out)
   x
 }

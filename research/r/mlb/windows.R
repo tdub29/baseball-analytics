@@ -101,6 +101,12 @@ season_day <- function(dates, seasons, bounds) {
   unname(offset[as.character(seasons)] + as.numeric(dates - start[as.character(seasons)]))
 }
 
+#' Season bounds plus any target season that has no finished game yet: it starts on its first target date.
+add_season <- function(bounds, targets) {
+  new <- data.table::as.data.table(targets)[!season %in% bounds$season, .(start = min(Date), end = max(Date)), by = season]
+  as.data.frame(rbind(data.table::as.data.table(bounds), new))
+}
+
 #' As-of decayed sums for many entities in one vectorised pass.
 #'
 #' `events` and `queries` carry entity, Date, season and t (season_day()). The weight on an
