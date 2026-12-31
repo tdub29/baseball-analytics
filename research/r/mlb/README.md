@@ -42,24 +42,25 @@ flowchart LR
 
 ![Reliability of strikeout, walk, home-run, BABIP and ground-ball rates by sample size, for hitters, starters and relievers](results/reliability-alpha-vs-n.png)
 
-## How the results are kept honest
+## Evaluation design
 
-- **Only the past.** Player histories stop before the game being forecast. A
-  [tamper test](results/leakage-tamper.md) shuffles every outcome from a cutoff date onward and
-  checks that all earlier features and forecasts stay bit-identical.
-- **Rules first.** Each study's data split, metrics and decision rules are written in its plan
+- **Past data only.** Player histories stop before the game being forecast. A
+  [tamper test](results/leakage-tamper.md) of the 2017 to 2025 model shuffles every outcome from a
+  cutoff date onward and checks that earlier features and forecasts do not change.
+- **Metrics set in advance.** Each study's data split, metrics and decision rules are written in its plan
   file before the test seasons are scored.
-- **One look.** The scoring scripts refuse to rerun a test season that has already been scored, and
-  the 2026 script checks file hashes before it starts.
-- **Uncertainty attached.** Comparisons are paired game by game, with intervals that resample
+- **Locked tests.** The main test scripts refuse to rerun a scored season by default, and the 2026
+  script checks file hashes before it starts.
+- **Intervals by team-season.** Comparisons are paired game by game, with intervals that resample
   whole team-seasons.
 
-The [research report](REPORT.md) has every result, and the [model card](MODEL-CARD.md) covers the
-data, features, tests and limits.
+The [research report](REPORT.md) has the results, and the [model card](MODEL-CARD.md) covers the data,
+features, lineup timing, tests and limits.
 
 ## Run it
 
-The offline tests need only R and the packages listed in [reproduce.sh](reproduce.sh):
+The offline tests need only R and the packages listed in [reproduce.sh](reproduce.sh), plus
+`tidyr` and `tseries`:
 
 ```bash
 Rscript research/r/tests/testthat.R
@@ -67,7 +68,8 @@ Rscript research/r/mlb/test_pregame.R
 ```
 
 Forecasts need the raw data, which is not stored in this repo. [DATA.md](DATA.md) lists each
-source and its terms, and [reproduce.sh](reproduce.sh) rebuilds everything in order. With the data
+source and its terms, and [reproduce.sh](reproduce.sh) rebuilds the 2015 to 2025 backtest, recency,
+matchup and totals results in order. With the data
 and a finished replay in place:
 
 ```bash

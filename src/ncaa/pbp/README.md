@@ -1,7 +1,8 @@
 # Game reports
 
 Turns NCAA play-by-play into the five "battles" USD coaches grade, then into a PDF for each game and
-one for the season. Part of [baseball-analytics](../../../README.md).
+one for the season. The 2026 season report covers 51 games. Part of
+[baseball-analytics](../../../README.md).
 
 See the [2026 season report](../../../docs/samples/season_battle_report.pdf) and a
 [single-game report](../../../docs/samples/05-16-2026_LMU_6496438_Battle_report.pdf).
@@ -45,15 +46,15 @@ pip install -e . playwright beautifulsoup4 && playwright install chromium
 # one game's play-by-play from stats.ncaa.org
 python src/ncaa/pbp/ncaa_pbp_playwright.py https://stats.ncaa.org/contests/6496438/play_by_play -o game.csv
 
-# score every game in data/pbp/
+# score every game in data/pbp/real5_pbp_baseballr_style.csv
 python src/ncaa/pbp/baseballr_battle_calc.py
 ```
 
 The second command updates `data/pbp/real5_pbp_baseballr_style.csv` and writes the text report in
 `data/pbp/validation/`. The [PDF step](../../../docs/samples/README.md) reads those two files.
 
-Two tests run with `pytest -q`: every game in the table must be scored, and scoring time must grow
-in line with the number of plays.
+Two test files run with `pytest -q`. Among the checks: every game in the table must be scored, and
+scoring time must grow in line with the number of plays.
 
 [Fetching notes](FETCH_AND_CALC.md) and [browser setup](setup_playwright.md) cover the data sources
-in more depth. File paths in those two notes predate this folder layout.
+in more depth.

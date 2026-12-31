@@ -1,6 +1,7 @@
 # 2026 MLB pitches and Polymarket trades
 
-Joins 714,483 pitches from the 2026 season to recorded Polymarket moneyline trades, to the second.
+Lines up a timeline of 714,483 pitches from the 2026 season with recorded Polymarket moneyline trades
+within 30 seconds of each pitch.
 Part of [baseball-analytics](../../README.md).
 
 The local explorer uses ClickHouse to look up a game or filter by club and month. Select a pitch to see recorded home-team prices before and after it. The signed change is from the batting team's perspective, so a drop in the home contract counts as a rise for the visitors in the top half. The report plate summarizes the same observations for home runs and strikeouts.
@@ -18,7 +19,7 @@ The frozen forecast reconstructs lineups from the first nine distinct hitters wh
 ## Local build
 
 For a separate historical comparison using only prior games to forecast the players,
-see the [M5 pregame replay](../r/mlb/PREGAME.md). It needs this local database.
+see the [MLB pregame replay](../r/mlb/PREGAME.md). It needs this local database.
 
 Use a private working directory outside the public checkout, a local Docker engine, Python 3.12 and curl with parallel byte-range support. This is an immutable release. Use a separate database and data directory if the inputs or definitions change. No MLB downloader is included. Supply the existing cached feeds and original frozen key file under the MLB data root. The optional plate export also needs the project's canonical `personal-site/_slides/render_sports.py` checkout and its fonts.
 

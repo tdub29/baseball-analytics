@@ -1,14 +1,15 @@
 # Hitter app
 
 A Streamlit dashboard USD coaches use to review each hitter's contact, power and swing decisions
-from TrackMan data. Part of [baseball-analytics](../../README.md). The live version is deployed from
+from TrackMan data. Part of [baseball-analytics](../../README.md). The staff's copy is deployed from
 [hitterapp](https://github.com/tdub29/hitterapp).
 
 ![Hitter app: heatmaps, spray chart and hitter metrics](../../docs/demos/hitter-walkthrough.gif)
 
 ## What it shows
 
-- **Heatmaps:** expected slugging, exit velocity, launch angle and swing rate by zone location.
+- **Heatmaps:** expected slugging, exit velocity, launch angle, contact rate and swing-decision
+  value by zone location.
 - **Spray chart:** batted-ball direction and distance, colored by exit velocity.
 - **Pitch locations:** every pitch by result or by the value of the swing decision.
 - **Hitter metrics:** exit velocity, barrel rate, swing, contact and zone rates, and decision grades
@@ -38,12 +39,14 @@ cd apps/hitter
 streamlit run streamlit_app.py
 ```
 
+The app opens at `http://localhost:8501`. The first load can take a minute.
+
 The app downloads its default TrackMan file from GitHub. To use another export, change `file_path`
 in `streamlit_app.py`.
 
 ## Data columns
 
-Names are matched without regard to case or spaces. Edit `rename_mapping` in `streamlit_app.py` if
+Names are matched without regard to case. Edit `rename_mapping` in `streamlit_app.py` if
 yours differ.
 
 | Group | Columns |
@@ -57,3 +60,4 @@ yours differ.
 ## Credit
 
 Thomas Nestico, Kyle Bland and Max Bay published the model examples and code this app builds on.
+Licensed under [Apache 2.0](LICENSE).

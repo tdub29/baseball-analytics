@@ -3,10 +3,13 @@
 College scouting tools and MLB game forecasting, built by Trevor White
 ([@tdub29](https://github.com/tdub29), [twhite.dev](https://twhite.dev)).
 
-The college side is what the University of San Diego coaching staff uses to scout: hitter and
-pitcher dashboards, a transfer-portal board and a PDF report after each game. The MLB side turns
-eleven seasons of play-by-play into a win probability for each game, using that day's listed
-starters and posted batting orders.
+[![CI](https://github.com/tdub29/baseball-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/tdub29/baseball-analytics/actions/workflows/ci.yml)
+
+The college side is what the coaching staff at the University of San Diego, West Coast Conference
+regular-season champions in 2024 and 2025, uses to scout: hitter and pitcher dashboards, a
+transfer-portal board and a PDF report after each game. The MLB side turns eleven seasons of
+play-by-play into a win probability for each game, using that day's listed starters and posted
+batting orders.
 
 ![Hitter app: heatmaps, spray chart and hitter metrics](docs/demos/hitter-walkthrough.gif)
 
@@ -24,12 +27,13 @@ Each project has its own README with the design, the files that matter and how t
 | [Scouting warehouse](warehouse/) | Tested, incremental models of the pitch and season data, with a sample build that needs no credentials | dbt, DuckDB |
 | **MLB** | | |
 | [Game forecasting](research/r/mlb/) | Win probabilities from batter-pitcher matchups, bullpen availability and team defense, plus a plate-appearance simulator | R, data.table, Retrosheet, MLB StatsAPI |
-| [Pitches and market prices](research/mlb_market/) | Lines up every 2026 pitch with recorded Polymarket trades and charts any game locally | ClickHouse, DuckDB, Python |
+| [Pitches and market prices](research/mlb_market/) | Lines up 2026 pitches with recorded Polymarket trades where they exist and charts any game locally | ClickHouse, DuckDB, Python |
 | **Both levels** | | |
-| [Pitch research notebooks](research/notebooks/) | Where the pitch models were trained, plus studies of arm angle, bunts, pitch mix and effective velocity | Python, scikit-learn, XGBoost, LightGBM |
+| [Pitch research notebooks](research/notebooks/) | Training for the pitch models, plus studies of arm angle, bunts, pitch mix and effective velocity | Python, scikit-learn, XGBoost, LightGBM |
 
-The [model index](models/README.md) traces each of the ten shipped model files to the notebook
-that trained it.
+The [model index](models/README.md) lists the ten shipped model files and where each came from. One
+of them, `lgbm_model_2020_2023.joblib`, is Thomas Nestico's
+[tjStuff+](https://github.com/tnestico/tjstuff_plus) model.
 
 ## How the pieces connect
 
@@ -47,15 +51,15 @@ flowchart LR
     LIVE["Listed starters, posted orders"] --> GF
 ```
 
-The same pitch-level method runs at two levels. Stuff+ and whiff models are trained on college
+The pitch models come from two levels. Stuff+ and whiff models are trained on college
 TrackMan data. The expected-slugging and swing-decision models are trained on MLB Statcast and
 applied to college pitches in the hitter app.
 
 ## Selected work
 
-**Pitcher app.** Pitch metrics, locations and movement for a selected pitcher.
-
-![Pitcher app: pitch metrics, locations and movement profile](docs/demos/pitcher-walkthrough.gif)
+**A tested warehouse anyone can build.** Eleven dbt models and 47 data tests cover pitch and season
+stats, with an incremental table of one row per pitch and enforced column contracts. Continuous
+integration builds all of it from sample data on every pull request ([warehouse](warehouse/)).
 
 **Pitch-location value.** Run value by location for right- and left-handed hitters, from the
 scouting tools built for USD coaches.
@@ -69,12 +73,12 @@ strikeout rate reaches 0.5 reliability at about 45 plate appearances and walk ra
 
 ![Reliability of strikeout, walk, home-run, BABIP and ground-ball rates by sample size, for hitters, starters and relievers](research/r/mlb/results/reliability-alpha-vs-n.png)
 
-**A portal login that needs a coach every time.** The NCAA portal asks for a two-factor code from
-a coach at each sign-in. The portal pipeline is designed to run from public sources without that
+**Transfer portal without the NCAA login.** The NCAA portal asks for a two-factor code from a coach
+at each sign-in. The pipeline is designed to run from portal trackers and social posts without that
 login and save it for contact details on the top targets
 ([design](docs/transfer-portal-pipeline.md)).
 
-## Run something
+## Quick start
 
 Build and test the warehouse from the sample data in this repo. It needs Python 3.10+ and no
 credentials.
@@ -88,6 +92,8 @@ cp profiles.example.yml profiles.yml
 dbt deps
 dbt build --profiles-dir .
 ```
+
+The build ends with `Completed successfully`.
 
 Open one of the apps with Python 3.10 or 3.11. They pin different numpy versions, so give each its
 own environment.
@@ -103,6 +109,9 @@ Run the tests. None of them need the network.
 pip install -e ".[scoring,dev]" && pytest -q
 Rscript research/r/tests/testthat.R
 ```
+
+The R tests need the packages listed in [`reproduce.sh`](research/r/mlb/reproduce.sh), plus `tidyr`
+and `tseries`.
 
 [Continuous integration](.github/workflows/ci.yml) runs the linter, both test suites and the full
 sample warehouse build on every pull request.
@@ -124,15 +133,18 @@ tests, scripts, db          pipeline tests, data collection scripts, SQLite sche
 
 ## Data and credit
 
-USD's TrackMan data, name and branding are used with permission. 6-4-3 Charts exports, scraped
-rosters and the recruiting boards stay private and are not in this repo. NCAA play-by-play comes
-from public box scores.
+USD's TrackMan data, name and branding are used with permission. Full 6-4-3 Charts exports,
+scraped rosters and the recruiting boards stay private. A 70-row 6-4-3 sample is included for the
+warehouse build. NCAA play-by-play comes from public box scores.
 
 The information used in the MLB work was obtained free of charge from and is copyrighted by
 Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org. MLB StatsAPI data is
 copyright MLB Advanced Media, L.P.
 
-The two apps build on public examples from Thomas Nestico, Kyle Bland and Max Bay.
+The two apps build on public examples from Thomas Nestico, Kyle Bland and Max Bay, and the Stuff+
+models follow Nestico's tjStuff+ design. [Third-party notices](THIRD-PARTY-NOTICES.md) cover the
+model file from Nestico and the notebook from Bland. The apps are licensed under
+[Apache 2.0](apps/hitter/LICENSE).
 
 ## Related repositories
 

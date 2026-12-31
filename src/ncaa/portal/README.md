@@ -34,16 +34,17 @@ flowchart LR
   sample size, the strength of the conference and class year. Hitters also get Hit, Power and Speed
   grades relative to their position.
 - **Likelihood** estimates how attainable the player is for USD. California ties and a step up in
-  conference raise it. Stronger performance lowers it, because more programs will call.
+  conference raise it. Elite performance lowers it, because more programs will call.
 
-The weights are set by hand and can be changed in the config file.
+The weights are set by hand. Rating weights can be overridden with `rating_weights` in the config
+file.
 
 ## Run it
 
 ```bash
 pip install -e ".[scoring,ncaa-stats]"
 python -m ncaa.cli init --force                          # create the SQLite database
-python -m ncaa.cli import-excel path/to/workbook.xlsx    # start from an existing board
+python -m ncaa.cli import-excel path/to/workbook.xlsx    # optional, USD's workbook layout
 python -m ncaa.cli ingest --source csv --path events.csv # or paste in portal entries
 python -m ncaa.cli enrich-643 --dir data/643_exports     # your own 6-4-3 exports
 python -m ncaa.cli evaluate

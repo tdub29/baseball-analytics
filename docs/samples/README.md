@@ -12,11 +12,12 @@ Needs Node.js. From this folder:
 
 ```bash
 npm install
-node generate-pdf.mjs
+node generate-pdf.mjs ../../data/pbp/validation/season_pdf_battle_input.txt season_battle_report.pdf ../../data/pbp/season_pdf_pbp_input.csv
 ```
 
-By default the script reads the battle results in `data/pbp/validation/real5_battle_calc_output.txt`
-and the plays in `data/pbp/real5_pbp_baseballr_style.csv`. All settings are positional:
+That covers all 51 games. With no settings, the script reads `real5_battle_calc_output.txt` and
+`real5_pbp_baseballr_style.csv` instead, a smaller set of games, and overwrites the season report.
+All settings are positional:
 
 ```bash
 node generate-pdf.mjs [results.txt] [season.pdf] [plays.csv] [logo.png] [gameId ...]

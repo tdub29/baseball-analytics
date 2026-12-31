@@ -1,55 +1,25 @@
 # Scouting warehouse
 
-A tested, documented, incrementally-loaded **dbt** rebuild of the transform /
-rollup layer of the USD baseball scouting pipeline. Part of [baseball-analytics](../README.md).
+A dbt project that turns pitch-level TrackMan data and 6-4-3 Charts season stats into tested tables
+for scouting. Part of [baseball-analytics](../README.md).
 
-I run the USD baseball scouting pipeline (SQLite + Python `src/ncaa/cli.py` rollups,
-`INSERT OR REPLACE` upserts). This `warehouse/` rebuilds the
-**transform / rollup layer** of that pipeline as a dbt project: source freshness,
-model contracts, data-quality tests the Python layer lacked, and full
-lineage/docs — over the same real TrackMan + 6-4-3 data. It runs on
-[dbt-duckdb](https://github.com/duckdb/dbt-duckdb), so it reads the CSVs directly
-with **zero credentials**.
+Eleven models and 47 data tests run on DuckDB, which reads the CSV files directly, so a fresh clone
+builds with no credentials. The warehouse rebuilds the cleaning and season-totals steps of the Python
+scouting pipeline. That pipeline still runs the coaches' board, and [MIGRATION.md](MIGRATION.md) maps
+each Python step to its dbt model.
 
-This layer is **purely additive**. It does not modify `src/ncaa/cli.py`, `src/ncaa/portal/`,
-the Streamlit apps, `db/schema.sql`, or anything else in the repo. Cutover is
-staged: `src/ncaa/cli.py` still runs the board, and [MIGRATION.md](MIGRATION.md) maps each
-Python step to its dbt model.
+## Tables
 
-## What dbt does and what stays in Python
-
-dbt owns the **SQL transform / cleaning / rollup / test / mart** layer:
-
-- cast & clean the raw TrackMan and 6-4-3 exports (strip units like `iVB '0.3"'`,
-  `'%'`, `'°'`; type the columns; normalize pitch-type labels)
-- engineer per-pitch event flags (swing / whiff / strike / in-zone / contact)
-- roll the 6-4-3 per-(pitcher, pitch-type) arsenal up into one pitches-weighted
-  row per pitcher (the dbt replacement for `src/ncaa/portal/rollup.py`)
-- build conformed dims + a pitch-grain fact + season marts
-- enforce model contracts and run data-quality tests
-
-The **ML scoring stays in Python and is out of dbt scope.** The Stuff+ / xWhiff /
-xSLG models (joblib / XGBoost / LightGBM, in `apps/pitcher/` + `apps/hitter/`,
-invoked by `src/ncaa/portal/trackman.py`) run model **inference** that does not belong
-in a SQL warehouse. dbt **consumes** 6-4-3's already-computed `Stuff+` /
-`Location+` / `xRV+` columns and the raw TrackMan measured fields; it never runs a
-model. The pitches-weighted *aggregation* of those scores is dbt's job; producing
-the scores is Python's.
-
-## Coaches' notes are intentionally excluded
-
-This warehouse is the **analytics / metrics layer only** — pitches, arsenal,
-pitcher / hitter stats. It deliberately does **not** read or expose any of the
-private CRM / coaches'-notes data: `call_assignments` (notes, scout_notes,
-lead_temp), `board_overlay`, or `board_notes`. None of those tables are a source,
-a model, or an exposure dependency here. The hot-board *evaluation* numbers are in
-scope; the coaches' private notes on players are not.
-
-## Lineage
+| Layer | What it does |
+|---|---|
+| Staging | Casts and cleans the raw exports: strips units such as `0.3"`, `%` and `°`, and types each column |
+| Intermediate | Flags each pitch as a swing, whiff, strike, contact or in the zone |
+| Dimensions and fact | Pitchers, pitch types and games around `fct_pitch`, an incremental table with one row per pitch |
+| Season marts | Pitcher arsenal, pitcher season and hitter season totals |
 
 ```mermaid
 flowchart LR
-    subgraph sources [sources — read directly from CSV]
+    subgraph sources [sources: read directly from CSV]
         TM[trackman.pitches<br/>pitch-level radar]
         P643[six_four_three.pitching<br/>per pitcher x pitch-type]
         H643[six_four_three.hitting<br/>per hitter overall]
@@ -86,38 +56,37 @@ flowchart LR
     INT --> MPS
     FCT --> MPS
 
-    MARS --> EXP[exposures:<br/>apps/pitcher · apps/hitter<br/>hot-board · PDF reports]
+    MARS --> EXP[exposures:<br/>apps/pitcher, apps/hitter<br/>hot-board, PDF reports]
     MPS --> EXP
     MHS --> EXP
     FCT --> EXP
 ```
 
-## Quickstart
+Stuff+, whiff and expected-slugging scoring stays in Python with the apps. The warehouse takes 6-4-3's
+Stuff+, Location+ and xRV+ as inputs and averages them by pitches thrown. Coaches' notes are not a
+source for any model.
 
-Requires Python 3.10+. Uses [`uv`](https://github.com/astral-sh/uv) (or plain
-`pip`). All commands run from this `warehouse/` directory.
+## Build it
+
+Needs Python 3.10 or later. From the repository root:
 
 ```bash
-# 1. toolchain into a local venv (gitignored)
-uv venv .venv                       # or: python -m venv .venv
-uv pip install dbt-core dbt-duckdb  # or: .venv/Scripts/pip install dbt-core dbt-duckdb
-
-# 2. install dbt packages (dbt_utils, dbt_expectations, dbt_date)
+pip install -e ".[warehouse]"
+cd warehouse
+cp profiles.example.yml profiles.yml
 dbt deps
-
-# 3. build + test against the committed SAMPLE fixtures (zero setup, zero creds).
-#    profiles.example.yml shows the profile; point dbt at it with --profiles-dir .
 dbt build --profiles-dir .
 ```
 
-That last command builds every model and runs every test against the small
-sample fixtures under `sample_data/` — green on a fresh public clone with no
-data and no credentials.
+This builds every model and runs every test on the small files in `sample_data/`, and ends with
+`Completed successfully`. To browse the lineage and column descriptions:
 
-### Running against the full real data (local)
+```bash
+dbt docs generate --profiles-dir .
+dbt docs serve --profiles-dir .
+```
 
-The full-season exports are gitignored (public-repo hygiene). Locally, point the
-source vars at the real CSVs:
+To build from full exports, point the three source variables at your files:
 
 ```bash
 dbt build --profiles-dir . --full-refresh --vars '{
@@ -127,46 +96,13 @@ dbt build --profiles-dir . --full-refresh --vars '{
 }'
 ```
 
-### Docs & lineage
+## Data tests
 
-```bash
-dbt docs generate --profiles-dir .
-dbt docs serve --profiles-dir .     # interactive DAG + column-level lineage
-```
-
-## Layout
-
-```
-warehouse/
-├── dbt_project.yml          # project config; vars point at sample fixtures by default
-├── packages.yml             # dbt_utils + dbt_expectations + dbt_date
-├── profiles.example.yml     # duckdb dev + ci targets (copy or use --profiles-dir .)
-├── models/
-│   ├── staging/             # _sources.yml + stg_* (cast/clean/rename) + tests
-│   ├── intermediate/        # int_pitches__enriched (engineered flags)
-│   └── marts/               # dims + fct_pitch (incremental) + mart_* + contracts + exposures
-├── macros/                  # clean_numeric · pitch_code · name_key · weighted_mean
-├── tests/                   # singular DQ + referential + rollup-equivalence tests
-├── seeds/                   # pitch_type_map.csv
-├── sample_data/             # small committed fixtures so CI runs green publicly
-├── MIGRATION.md             # Python transform -> dbt model/macro mapping
-└── README.md
-```
-
-## Data-quality tests
-
-The Python tests check code. These check the **data** on every build:
-
-- `assert_pitch_velo_in_range` — a classified pitch must release 50–105 mph.
-  On the full 2025 season this surfaces **4 mis-tracked sub-50-mph "pitches"**
-  (radar artifacts the Python rollup silently averages in). Configured `warn`
-  with a `>10` hard-error escape hatch, so it's loud without blocking the build.
-- `assert_no_orphan_pitch_pitcher` — every fact pitch resolves to a `dim_pitcher`.
-- `assert_arsenal_rollup_reconciles` — the **migration/equivalence proof**: an
-  independent hand re-derivation of the pitches-weighted Stuff+ must equal
-  `mart_pitcher_arsenal.stuff_plus` (verified equal to `rollup.py`'s
-  `_weighted_mean` to the 0.1 rounding, on real USD pitchers).
-- plus `not_null` / `unique` / `accepted_values` / `accepted_range` /
-  `relationships` generic tests across staging, dims, the fact, and the marts,
-  and **enforced model contracts** on `fct_pitch` + the dims.
-```
+- **Pitch speed:** a classified pitch must be released at 50 to 105 mph. On the full 2025 season this
+  found four tracking errors under 50 mph that the Python averages had included. It warns on a few
+  and fails the build above ten.
+- **Matching pitchers:** every pitch must belong to a known pitcher.
+- **Same answer as Python:** pitch-weighted Stuff+ is worked out a second way and must equal the
+  season table. It was also checked against the original Python function on real USD pitchers.
+- **Standard checks:** keys are unique and present, categories and ranges are valid, and tables join
+  cleanly. Column contracts are enforced on the fact table and the dimensions.
