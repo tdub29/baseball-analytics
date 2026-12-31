@@ -273,9 +273,10 @@ todays_inputs <- function(P, G, out) {
   games <- readRDS(file.path(out, "slate.rds"))
   G <- fread(file.path(Sys.getenv("PREGAME_BASE"), "completed.csv"))
   G[, `:=`(Date = as.Date(Date), played = as.Date(played))]
-  stopifnot(day > as.Date("2026-01-01"), max(G$season) == 2026L)
-  live <- Filter(function(yr) nrow(final_games(feed_schedule(yr))) > 0, setdiff(seq(2026L, year), 2026L))
-  pa <- rbindlist(lapply(c(2026L, live), statsapi_pa, raw = TRUE))
+  last <- max(G$season)                          # later seasons are read from MLB as their games finish
+  stopifnot(year >= 2026L, last >= 2025L, year >= last)
+  live <- Filter(function(yr) nrow(final_games(feed_schedule(yr))) > 0, setdiff(seq(last, year), last))
+  pa <- rbindlist(lapply(c(if (last > 2025L) 2026:last, live), statsapi_pa, raw = TRUE))
   pa[, gid := paste0("MLB", game_pk)]
   G <- rbind(G, rbindlist(lapply(live, function(yr) {
     ended <- statsapi_parsed(yr)$games
