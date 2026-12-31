@@ -40,4 +40,5 @@ the hitter app.
 ## Models without a file here
 
 `predicting_shoulder_coord` saves `shoulder_loc.joblib`, which `Pitcher_scouting_report` loads. That
-file is not in this repo. To retrain it, run the Statcast pull the notebook opens with.
+file is not in this repo. Retraining it needs
+`pitcher_arm_angles (5).csv`, a pitcher arm-angle file that is also not in this repo.
