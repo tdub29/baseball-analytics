@@ -1,70 +1,63 @@
-# TORERO BASEBALL HITTER APP
+# Hitter app
 
-So much of this repo is thanks to the great work of Thomas Nestico, Kyle Bland, Max Bay, for providing examples of models or other essential code in their githubs.
+A Streamlit dashboard USD coaches use to review each hitter's contact, power and swing decisions
+from TrackMan data. Part of [baseball-analytics](../../README.md). The staff's copy is deployed from
+[hitterapp](https://github.com/tdub29/hitterapp).
 
-## Project overview
+![Hitter app: heatmaps, spray chart and hitter metrics](../../docs/demos/hitter-walkthrough.gif)
 
-This repo contains a Streamlit dashboard for USD baseball hitter analysis. The app loads pitch-by-pitch data, enriches it with derived metrics (count state, swing/contact flags, zone mapping, pitch categories), and uses pre-trained XGBoost models to estimate expected slugging (xSLG) and decision value for takes/swings. The UI is organized into multiple pages (heatmaps, spray chart, pitch locations, metrics tables, rolling trends) for day-to-day player evaluation and scouting.
+## What it shows
 
-Data is pulled from a CSV hosted in GitHub by default (`usd_baseball_TM_master_file.csv`), and the app expects TrackMan-style columns such as batter/pitcher identifiers, pitch location, exit velocity, launch angle, pitch type, and pitch outcomes. You can point the app to a different CSV by updating `file_path` in `streamlit_app.py`.
+- **Heatmaps:** expected slugging, exit velocity, launch angle, contact rate and swing-decision
+  value by zone location.
+- **Spray chart:** batted-ball direction and distance, colored by exit velocity.
+- **Pitch locations:** every pitch by result or by the value of the swing decision.
+- **Hitter metrics:** exit velocity, barrel rate, swing, contact and zone rates, and decision grades
+  on the 20-80 scale.
+- **Zone summary:** results in the heart, shadow, chase and waste areas.
+- **Rolling trends:** six-game averages for swing, chase, contact and exit velocity.
 
-## What the Streamlit app shows
+## Models
 
-- **Hitter heatmaps**: Strike-zone grids that visualize xSLG, exit velocity, launch angle, swing rate, and other per-cell metrics.
-- **Spray chart**: Batted-ball direction/ distance chart with exit velocity coloring.
-- **Pitch locations**: Plots split by play result and by decision value model scores.
-- **Hitter metrics table**: Per-batter rolling stats (EV, barrel%, swing/contact rates, zone%, etc.) plus decision values on the 20–80 scale.
-- **Zone metrics (Heart/Shadow/Chase/Waste)**: Swing/contact/EV/xSLG and decision value summaries per zone.
-- **Rolling trends**: 6-game rolling plots for swing%, chase%, contact%, EV, and other indicators.
+| File | Predicts | Inputs |
+|---|---|---|
+| `models/xSLG_model.json` | Expected slugging on contact | Exit velocity, launch angle and their product |
+| `models/model_swing.json` | Run value if the hitter swings | Pitch location and count |
+| `models/model_no_swing.json` | Run value if the hitter takes | Pitch location and count |
 
-## Models and artifacts
+All three are XGBoost models trained on MLB Statcast in
+[`baseballmodels.ipynb`](../../research/notebooks/mlb/baseballmodels.ipynb) and applied here to
+college pitches. The files in `artifacts/` hold the league density grid used as a reference.
 
-- **xSLG model**: `models/xSLG_model.json` uses exit velocity, launch angle, and their interaction to predict xSLG.
-- **Decision value models**: `models/model_no_swing.json` and `models/model_swing.json` score takes/swings using plate location and count.
-- **League KDE artifacts**: `artifacts/league_kde_earliest.npy`, `artifacts/grid_x.npy`, `artifacts/grid_y.npy` are used for league reference density plots.
+## Run it
 
-## Repository layout
+From the repository root, in its own Python 3.10 or 3.11 environment:
 
+```bash
+pip install -e ".[hitter]"
+cd apps/hitter
+streamlit run streamlit_app.py
 ```
-.
-├── artifacts/          # Precomputed numpy arrays used by the app (KDE grids).
-├── configs/            # Configuration placeholders (currently empty).
-├── data/               # Data storage (not checked in).
-├── docs/               # Reference docs (e.g., D1 baseball reference PDF).
-├── models/             # XGBoost model JSON files used by the app.
-├── notebooks/          # Reserved for experiments (currently empty).
-├── scripts/            # Reserved for batch scripts (currently empty).
-├── src/                # Reserved for reusable modules (currently empty).
-├── tests/              # Reserved for tests (currently empty).
-├── requirements.txt    # Python dependencies.
-└── streamlit_app.py    # Streamlit entry point.
-```
 
-## Data requirements (expected columns)
+The app opens at `http://localhost:8501`. The first load can take a minute.
 
-The app renames columns into a standard schema. A typical input file should include the following fields (case-insensitive, with spaces stripped):
+The app downloads its default TrackMan file from GitHub. To use another export, change `file_path`
+in `streamlit_app.py`.
 
-- **Game metadata**: `GameDate`, `Inning`, `PaOfInning`, `Count` (or `Balls` and `Strikes`)
-- **Participants**: `Batter`, `Pitcher`, `BatterSide`, `PitcherThrows`
-- **Pitch details**: `PitchTypeFull` (or `AutoPitchType`), `TaggedPitchType`
-- **Plate location**: `Px`, `Pz`
-- **Outcomes**: `PitchOutcome` (pitch call), `PitchResult` (play result), `PitchUID`
-- **Batted-ball data**: `ExitVelocity`, `LaunchAng`, `ExitDir`, `Dist`
+## Data columns
 
-If your CSV uses different column names, update the `rename_mapping` dictionary in `streamlit_app.py`.
+Names are matched without regard to case. Edit `rename_mapping` in `streamlit_app.py` if
+yours differ.
 
-## Running the app locally
+| Group | Columns |
+|---|---|
+| Game | `GameDate`, `Inning`, `PaOfInning`, `Count` or `Balls` and `Strikes` |
+| Players | `Batter`, `Pitcher`, `BatterSide`, `PitcherThrows` |
+| Pitch | `PitchTypeFull` or `AutoPitchType`, `TaggedPitchType`, `Px`, `Pz` |
+| Outcome | `PitchOutcome`, `PitchResult`, `PitchUID` |
+| Contact | `ExitVelocity`, `LaunchAng`, `ExitDir`, `Dist` |
 
-1. Install dependencies:
+## Credit
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Start Streamlit:
-
-   ```bash
-   streamlit run streamlit_app.py
-   ```
-
-The app will download the default CSV from GitHub at runtime. To use a local file, replace `file_path` in `streamlit_app.py` with a local path.
+Thomas Nestico, Kyle Bland and Max Bay published the model examples and code this app builds on.
+Licensed under [Apache 2.0](LICENSE).

@@ -13,7 +13,7 @@ playwright install chromium
 
 ## Option B: Conda (no C++ build tools needed)
 
-From the `battles` folder:
+From the `src/ncaa/pbp` folder:
 
 ```powershell
 conda install -c conda-forge playwright -y

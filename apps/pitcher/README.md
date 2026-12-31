@@ -1,83 +1,58 @@
-# TORERO PITCHING
+# Pitcher app
 
-This repo contains Streamlit applications and modeling assets for pitching analytics.
+A Streamlit dashboard USD coaches use for pitch design, command and usage from TrackMan data. Part
+of [baseball-analytics](../../README.md). The staff's copy, which adds a pitch classifier, is
+deployed from [streamlit-app-1](https://github.com/tdub29/streamlit-app-1).
 
-## Project overview
+![Pitcher app: pitch metrics, locations and movement profile](../../docs/demos/pitcher-walkthrough.gif)
 
-So much of this repo is thanks to the great work of Thomas Nestico, Kyle Bland, and Max Bay for providing examples of models or other essential code in their GitHub repos.
+## What it shows
 
-This repo contains a Streamlit dashboard for USD baseball pitcher analysis. The app loads TrackMan pitch-by-pitch data, enriches it with derived metrics (pitch classification, release/movement metrics, count context, and Stuff+/whiff scores), and surfaces visuals for pitch design, command, and usage.
+- **Pitch metrics:** average velocity, movement, release and Stuff+ by pitch type.
+- **Pitch locations:** separate plots against right- and left-handed hitters.
+- **Movement:** break plots, with Stuff+ shown by color.
+- **Release and command:** release points, and confidence ellipses of release angle.
+- **Stuff+ over time:** trends by pitch type.
+- **Tilt and ideal locations:** spin direction and the best target areas for each pitch.
+- **Raw data:** the filtered TrackMan rows behind each view.
 
-### What the Streamlit app shows
+## Models
 
-- **Pitch metrics table**: Per-pitcher averages for velocity, movement, release, and model outputs (Stuff+/whiff).
-- **Pitch locations (RHH/LHH)**: Plate-location plots split by batter handedness.
-- **Break plots**: Movement profiles and Stuff+ overlays to compare shapes by pitch type.
-- **Release plots + command ellipses**: Release point clustering and confidence ellipses for command.
-- **Stuff+ over time**: Rolling trends for model outputs by pitch type.
-- **Tilt plots + ideal locations**: Polar plots for tilt and model-driven target locations.
-- **Raw data view**: Filtered TrackMan rows for troubleshooting or export.
+| File | Predicts |
+|---|---|
+| `models/NCAA_STUFF_PLUS_ALL.joblib` | Stuff+, from velocity, movement, spin and release, following Thomas Nestico's [tjStuff+](https://github.com/tnestico/tjstuff_plus) design |
+| `models/whiff_model_grouped_training.joblib` | Chance a swing misses |
+| `models/rv_with_plateloc.joblib` | Run value by pitch and location, used for ideal locations |
 
-### Data inputs and expectations
+These three were trained on college TrackMan data in the
+[research notebooks](../../research/notebooks/). The [model index](../../models/README.md) covers
+every file in `models/`.
 
-- **Default data files**: The app reads TrackMan exports such as `data/raw/usd_baseball_TM_master_file.csv` and `data/raw/armangle_final_fall_usd.csv`.
-- **Required columns**: The workflows rely on pitcher identifiers, pitch type labels, release metrics (speed, height, side), movement metrics, plate location, dates, and pitch counts (e.g., `Pitcher`, `Pitchtype`, `Relspeed`, `Relheight`, `Horzbreak`, `Inducedvertbreak`, `Platelocside`, `Platelocheight`, `Date`, `PitcherPitchNo`).
-- **Report tables**: `pitcher_reports.py` uses percentile and run-value tables stored in `data/raw` (for example `pitch_metric_percentiles.csv`, `count_summary_table.csv`, and `run_values.csv`).
+## Files
 
-### Models and artifacts
+| File | Purpose |
+|---|---|
+| `streamlit_app.py` | The main dashboard |
+| `streamlit_app_full.py` | A longer version with more views |
+| `pitcher_reports.py` | Printed pitcher reports, using the percentile and run-value tables in `data/raw/` |
 
-- **Stuff+ and whiff models**: `models/NCAA_STUFF_PLUS_ALL.joblib` and `models/whiff_model_grouped_training.joblib` score pitch quality.
-- **Run value model**: `models/rv_with_plateloc.joblib` supports run-value scoring in the full app.
-- **Supporting assets**: static images used in reports live in `assets/`, with configuration defaults stored under `config/`.
+## Run it
 
-## Project structure
+From the repository root, in its own Python 3.10 or 3.11 environment:
 
+```bash
+pip install -e ".[pitcher]"
+cd apps/pitcher
+streamlit run streamlit_app.py
 ```
-.
-├── assets/                 # Static assets (logos, images used in reports/apps)
-│   └── images/
-├── config/                 # Centralized configuration and environment templates
-├── data/                   # Versioned datasets used by apps and reports
-│   └── raw/                # Immutable raw inputs pulled into models/apps
-├── docs/                   # Project documentation and design notes
-├── models/                 # Trained model artifacts (joblib/json)
-├── pitcher_reports.py      # Report generation module
-├── streamlit_app.py        # Primary Streamlit app entrypoint
-├── streamlit_app_full.py   # Extended Streamlit app entrypoint
-└── requirements.txt
-```
 
-### Why each top-level directory exists
+The app opens at `http://localhost:8501`.
 
-- **assets/**: Keeps visual assets separate from code/data, making packaging and deployment cleaner.
-- **config/**: Houses configuration defaults and environment templates to avoid hard-coded paths.
-- **data/**: Tracks raw inputs with version control and enforces a single source of truth.
-- **docs/**: Central place for technical docs, model notes, and onboarding guides.
-- **models/**: Stores model artifacts independently from code so they can be versioned or swapped.
+The app downloads its TrackMan files from GitHub. To use another export, change `RAW_BASE_URL` in
+`streamlit_app.py`. It needs pitcher, pitch type, date, plate location, velocity, movement and
+release columns.
 
-## Naming conventions
+## Credit
 
-- **Files**: use `snake_case` for CSVs and model artifacts (e.g., `armangle_final_fall_usd.csv`).
-- **Folders**: use short, descriptive names (`data/raw`, `models`, `assets/images`).
-- **Python modules**: use `snake_case` (`streamlit_app.py`, `pitcher_reports.py`).
-- **Model artifacts**: prefix with model intent (`stuff_plus_*.joblib`) when adding new versions.
-
-## Configuration management
-
-- Prefer a `config/base.yaml` (checked in) and `config/local.yaml` (gitignored) for overrides.
-- Use environment variables (e.g., `DATA_DIR`, `MODEL_DIR`) for production deployments.
-- Store secrets in `.env` files that are excluded from git.
-
-## How to run it on your own machine
-
-1. Install the requirements
-
-   ```
-   pip install -r requirements.txt
-   ```
-
-2. Run the app
-
-   ```
-   streamlit run streamlit_app.py
-   ```
+Thomas Nestico, Kyle Bland and Max Bay published the model examples and code this app builds on.
+Licensed under [Apache 2.0](LICENSE).

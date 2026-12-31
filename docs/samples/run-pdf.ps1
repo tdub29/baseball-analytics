@@ -1,9 +1,9 @@
 # Generate season + per-game PDFs from real5_battle_calc_output.txt
-# Requires Node.js in PATH. Run from this folder (battle_pdf) or from battles/.
+# Requires Node.js in PATH and `npm install` in this folder.
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ParentDir = Split-Path -Parent $ScriptDir
-$InputTxt = Join-Path $ParentDir "real5_battle_calc_output.txt"
-$PbpCsv = Join-Path $ParentDir "real5_pbp_baseballr_style.csv"
+$DataDir = Join-Path $ScriptDir "..\..\data\pbp"
+$InputTxt = Join-Path $DataDir "validation\real5_battle_calc_output.txt"
+$PbpCsv = Join-Path $DataDir "real5_pbp_baseballr_style.csv"
 $Logo = Join-Path $ScriptDir "sd_logo.png"
 $OutPdf = Join-Path $ScriptDir "season_battle_report.pdf"
 
