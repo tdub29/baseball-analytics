@@ -69,7 +69,7 @@ def get_home_plate():
 # ------------------------------------------------------------------
 # Load the count summary CSV for the table
 # ------------------------------------------------------------------
-df_count_summary = pd.read_csv(os.path.join(DATA_DIR, "count_summary_table.csv"))
+df_count_summary = pd.read_csv(os.path.join(DATA_DIR, "run_value_by_count.csv"))
 
 def plot_count_summary_table(ax, df):
     """
@@ -410,7 +410,7 @@ def generate_reports(filtered_df):
     # Row 1: Logo
     ax_logo = fig.add_subplot(gs[0, 0:2])
     ax_logo.set_facecolor('white')
-    plot_logo(ax_logo, os.path.join(ASSETS_DIR, "San_Diego_Toreros_logo.svg.png"))
+    plot_logo(ax_logo, os.path.join(ASSETS_DIR, "toreros_logo.png"))
 
     # Row 2: Header text
     ax_header = fig.add_subplot(gs[1, 0:2])

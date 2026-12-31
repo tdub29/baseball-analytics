@@ -12,9 +12,9 @@ import pandas as pd
 
 from ncaa.pbp import DATA_DIR, VALIDATION_DIR
 
-CSV_PATH = DATA_DIR / "real5_pbp_baseballr_style.csv"
-OUT_UNIQUE = DATA_DIR / "real5_descriptions_distinct.csv"
-OUT_PATTERNS = VALIDATION_DIR / "real5_descriptions_canonical_patterns.txt"
+CSV_PATH = DATA_DIR / "usd_2026_pbp_working.csv"
+OUT_UNIQUE = DATA_DIR / "play_descriptions.csv"
+OUT_PATTERNS = VALIDATION_DIR / "play_description_patterns.txt"
 
 
 def normalize(s: str) -> str:

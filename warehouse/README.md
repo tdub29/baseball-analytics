@@ -89,7 +89,7 @@ To build from full exports, point the three source variables at your files:
 
 ```bash
 dbt build --profiles-dir . --full-refresh --vars '{
-  "trackman_csv": "../apps/pitcher/data/raw/usd_baseball_TM_master_file.csv",
+  "trackman_csv": "../apps/pitcher/data/raw/trackman_usd_fall_2025.csv",
   "six43_pitching_csv": "../data/643_exports/pitching/pitchers_2025.csv",
   "six43_hitting_csv": "../data/643_exports/hitters_2025_overall.csv"
 }'

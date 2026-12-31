@@ -6,10 +6,10 @@ It pulls real NCAA play-by-play data for University of San Diego games from:
   https://ncaa-api.henrygd.me
 
 Deliverables:
-  - real5_pbp_baseballr_style.csv
-  - real5_pbp_retrosheet_style.csv
-  - real5_battle_feasibility.md
-  - real5_selected_games.csv
+  - usd_2026_pbp_working.csv
+  - usd_2026_pbp_retrosheet_format.csv
+  - usd_2026_pbp_source_check.md
+  - usd_2026_games_working.csv
 """
 
 from __future__ import annotations
@@ -865,10 +865,10 @@ def main() -> None:
 
     battles_dir = out_dir / "battles"
     battles_dir.mkdir(parents=True, exist_ok=True)
-    baseballr_path = battles_dir / "real5_pbp_baseballr_style.csv"
-    retrosheet_path = battles_dir / "real5_pbp_retrosheet_style.csv"
-    report_path = battles_dir / "real5_battle_feasibility.md"
-    selected_games_path = battles_dir / "real5_selected_games.csv"
+    baseballr_path = battles_dir / "usd_2026_pbp_working.csv"
+    retrosheet_path = battles_dir / "usd_2026_pbp_retrosheet_format.csv"
+    report_path = battles_dir / "usd_2026_pbp_source_check.md"
+    selected_games_path = battles_dir / "usd_2026_games_working.csv"
 
     if not selections:
         baseballr_cols = [

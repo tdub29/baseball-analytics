@@ -5,7 +5,7 @@ one for the season. The 2026 season report covers 51 games. Part of
 [baseball-analytics](../../../README.md).
 
 See the [2026 season report](../../../docs/samples/season_battle_report.pdf) and a
-[single-game report](../../../docs/samples/05-16-2026_LMU_6496438_Battle_report.pdf).
+[single-game report](../../../docs/samples/2026-05-16_LMU_6496438.pdf).
 
 ## The five battles
 
@@ -46,11 +46,11 @@ pip install -e . playwright beautifulsoup4 && playwright install chromium
 # one game's play-by-play from stats.ncaa.org
 python src/ncaa/pbp/ncaa_pbp_playwright.py https://stats.ncaa.org/contests/6496438/play_by_play -o game.csv
 
-# score every game in data/pbp/real5_pbp_baseballr_style.csv
+# score every game in data/pbp/usd_2026_pbp_working.csv
 python src/ncaa/pbp/baseballr_battle_calc.py
 ```
 
-The second command updates `data/pbp/real5_pbp_baseballr_style.csv` and writes the text report in
+The second command updates `data/pbp/usd_2026_pbp_working.csv` and writes the text report in
 `data/pbp/validation/`. The [PDF step](../../../docs/samples/README.md) reads those two files.
 
 Two test files run with `pytest -q`. Among the checks: every game in the table must be scored, and

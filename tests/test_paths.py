@@ -41,5 +41,5 @@ def test_trackman_defaults_point_at_the_apps(monkeypatch):
     con = type("Con", (), {"commit": lambda self: None})()
     trackman.enrich_from_trackman(con, {"enrichment": {"trackman": {"enabled": True}}})
     assert Path(seen["csv"]).is_file()
-    assert (seen["hit"] / "xSLG_model.json").is_file()
-    assert (seen["pit"] / "NCAA_STUFF_PLUS_ALL.joblib").is_file()
+    assert (seen["hit"] / "mlb_xslg.json").is_file()
+    assert (seen["pit"] / "ncaa_stuff_plus_all_seasons.joblib").is_file()

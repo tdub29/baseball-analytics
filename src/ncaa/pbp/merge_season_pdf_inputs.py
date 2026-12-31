@@ -2,7 +2,7 @@
 Build combined battle text + PBP for battle_pdf/generate-pdf.mjs (full season).
 
 Merges:
-  - real5_battle_calc_output.txt (early-season games in real5 pipeline)
+  - usd_2026_battles_working.txt (early-season games in real5 pipeline)
   - contest_*_battle_calc_output.txt (newer per-contest runs)
 
 Per contest_id, **contest_* overrides** real5 when both exist (updated PBP/scrape).
@@ -10,7 +10,7 @@ Per contest_id, **contest_* overrides** real5 when both exist (updated PBP/scrap
 Usage (from battles/):
   python merge_season_pdf_inputs.py --pdf
 
-Writes ``season_pdf_battle_input.txt`` and ``season_pdf_pbp_input.csv``, then runs Node to refresh
+Writes ``usd_2026_battles_season.txt`` and ``usd_2026_pbp_season.csv``, then runs Node to refresh
 ``battle_pdf/season_battle_report.pdf`` and all per-game PDFs. Omit ``--pdf`` to only write the two inputs.
 """
 from __future__ import annotations
@@ -74,9 +74,9 @@ def _load_contest_battle_blocks() -> dict[int, str]:
 
 
 def merge_battle_text() -> dict[int, str]:
-    real5_path = VALIDATION_DIR / "real5_battle_calc_output.txt"
+    real5_path = VALIDATION_DIR / "usd_2026_battles_working.txt"
     if not real5_path.is_file():
-        print("Warning: real5_battle_calc_output.txt not found; using contest_* only.", file=sys.stderr)
+        print("Warning: usd_2026_battles_working.txt not found; using contest_* only.", file=sys.stderr)
         merged = {}
     else:
         raw = real5_path.read_text(encoding="utf-8")
@@ -89,7 +89,7 @@ def merge_battle_text() -> dict[int, str]:
 
 def merge_pbp_csv() -> pd.DataFrame:
     """All PBP play rows: real5, with any game_id that has contest_*_pbp.csv replaced in full by the contest file."""
-    real5_path = DATA_DIR / "real5_pbp_baseballr_style.csv"
+    real5_path = DATA_DIR / "usd_2026_pbp_working.csv"
     contest_paths = sorted(
         p
         for p in DATA_DIR.glob("contest_*_pbp.csv")
@@ -150,11 +150,11 @@ def main() -> None:
     for gid in order:
         lines.append(merged[gid])
         lines.append("")
-    battle_out = VALIDATION_DIR / "season_pdf_battle_input.txt"
+    battle_out = VALIDATION_DIR / "usd_2026_battles_season.txt"
     battle_out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     print(f"Wrote {battle_out.name} ({len(merged)} games)")
 
-    pbp_out = DATA_DIR / "season_pdf_pbp_input.csv"
+    pbp_out = DATA_DIR / "usd_2026_pbp_season.csv"
     pbp.to_csv(pbp_out, index=False)
     ng = int(pbp["game_pbp_id"].nunique()) if not pbp.empty and "game_pbp_id" in pbp.columns else 0
     print(f"Wrote {pbp_out.name} ({len(pbp)} rows, {ng} games)")

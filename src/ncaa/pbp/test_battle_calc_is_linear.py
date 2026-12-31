@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from ncaa.pbp.baseballr_battle_calc import baseballr_to_battle_df  # noqa: E402
 
-CSV = ROOT / "data" / "pbp" / "real5_pbp_baseballr_style.csv"
+CSV = ROOT / "data" / "pbp" / "usd_2026_pbp_working.csv"
 
 
 @pytest.fixture(scope="module")

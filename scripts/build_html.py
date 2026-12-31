@@ -374,7 +374,7 @@ def main() -> None:
     payload = json.dumps({"hit": hit, "pit": pit, "ars": ars, "map": mappts, "sum": summary,
                           "bio": bio, "events": events},
                          separators=(",", ":"))
-    logo = ROOT / "San_Diego_Toreros_logo.svg.png"
+    logo = ROOT / "apps" / "pitcher" / "assets" / "images" / "toreros_logo.png"
     logo_b64 = base64.b64encode(logo.read_bytes()).decode() if logo.exists() else ""
     d = datetime.date.today()
     gen = f"{d:%b} {d.day}, {d.year}"

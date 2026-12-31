@@ -1,7 +1,7 @@
 """
 Regenerate per-game and season-long battle PDFs in battle_pdf/.
 
-Reads real5_pbp_baseballr_style.csv and real5_selected_games.csv, runs battle calc,
+Reads usd_2026_pbp_working.csv and usd_2026_games_working.csv, runs battle calc,
 builds rows_df and summary_df, then calls battle_logic.render_season_summary_pdf for:
   - battle_pdf/season_summary.pdf (all games + season totals)
   - battle_pdf/<date>_at_<opponent>.pdf (one per game; contest_id appended if duplicate)
@@ -38,8 +38,8 @@ def _safe_filename(s: str) -> str:
 
 def main() -> None:
     battles_dir = OUT_DIR
-    csv_path = DATA_DIR / "real5_pbp_baseballr_style.csv"
-    games_csv = DATA_DIR / "real5_selected_games.csv"
+    csv_path = DATA_DIR / "usd_2026_pbp_working.csv"
+    games_csv = DATA_DIR / "usd_2026_games_working.csv"
     pdf_dir = battles_dir / "battle_pdf"
 
     if not csv_path.is_file():

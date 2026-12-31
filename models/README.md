@@ -12,23 +12,23 @@ means the notebook covers that model but has no line that writes the file.
 
 | Artifact | What it predicts | Trained in |
 |---|---|---|
-| `NCAA_STUFF_PLUS_24.joblib` | Stuff+ on the 2024 NCAA TrackMan season | `research/notebooks/ncaa/NCAA_Stuffplus.ipynb`, not saved in the notebook (also used by `ideallocations`, `effectivevelo`) |
-| `NCAA_STUFF_PLUS_ALL.joblib` | Stuff+ across all available NCAA seasons | `research/notebooks/ncaa/NCAA_Stuffplus.ipynb` |
-| `NCAA_WHIFF.joblib` | Whiff probability per pitch, NCAA | `research/notebooks/ncaa/NCAA_WHIFF.ipynb`, not saved in the notebook |
-| `whiff_model_grouped_training.joblib` | Whiff rate, trained on each pitcher's average for a pitch type | `research/notebooks/ncaa/NCAA_WHIFF.ipynb` (`joblib.dump(group_model, ...)`) |
-| `rv_with_plateloc.joblib` | Run value conditioned on plate location | `research/notebooks/ncaa/ideallocations.ipynb` |
-| `lgbm_model_2020_2023.joblib` | tjStuff+ on MLB pitches, 2020-2023 | Not trained here. Thomas Nestico's [tjStuff+](https://github.com/tnestico/tjstuff_plus) model ([MIT](../THIRD-PARTY-NOTICES.md)), loaded by `research/notebooks/mlb/baseballmodels.ipynb` |
-| `best_xgboost_model.json` | Arm angle, from release point, extension, height, velocity, spin, movement and plate location | `research/notebooks/mlb/armangle.ipynb`, used by `Post_Game_Report_Generator.ipynb` |
+| `ncaa_stuff_plus_2024.joblib` | Stuff+ on the 2024 NCAA TrackMan season | `research/notebooks/ncaa/stuff_plus.ipynb`, not saved in the notebook (also used by `ideal_locations` and `effective_velocity`) |
+| `ncaa_stuff_plus_all_seasons.joblib` | Stuff+ across all available NCAA seasons | `research/notebooks/ncaa/stuff_plus.ipynb` |
+| `ncaa_whiff_by_pitch.joblib` | Whiff probability per pitch, NCAA | `research/notebooks/ncaa/whiff.ipynb`, not saved in the notebook |
+| `ncaa_whiff_by_pitcher_average.joblib` | Whiff rate, trained on each pitcher's average for a pitch type | `research/notebooks/ncaa/whiff.ipynb` (`joblib.dump(group_model, ...)`) |
+| `ncaa_run_value_by_location.joblib` | Run value conditioned on plate location | `research/notebooks/ncaa/ideal_locations.ipynb` |
+| `nestico_tjstuff_plus_mlb_2020_2023.joblib` | tjStuff+ on MLB pitches, 2020-2023 | Not trained here. Thomas Nestico's [tjStuff+](https://github.com/tnestico/tjstuff_plus) model ([MIT](../THIRD-PARTY-NOTICES.md)), loaded by `research/notebooks/mlb/xslg_and_swing_value.ipynb` |
+| `mlb_arm_angle.json` | Arm angle, from release point, extension, height, velocity, spin, movement and plate location | `research/notebooks/mlb/arm_angle.ipynb`, used by `post_game_pitcher_report.ipynb` |
 
 ## Hitter models, in `apps/hitter/models/`
 
 | Artifact | What it predicts | Trained in |
 |---|---|---|
-| `xSLG_model.json` | Expected slugging on contact | `research/notebooks/mlb/baseballmodels.ipynb` |
-| `model_swing.json` | Run value given the batter swung | `research/notebooks/mlb/baseballmodels.ipynb` |
-| `model_no_swing.json` | Run value given the batter took | `research/notebooks/mlb/baseballmodels.ipynb` |
+| `mlb_xslg.json` | Expected slugging on contact | `research/notebooks/mlb/xslg_and_swing_value.ipynb` |
+| `mlb_swing_run_value.json` | Run value given the batter swung | `research/notebooks/mlb/xslg_and_swing_value.ipynb` |
+| `mlb_take_run_value.json` | Run value given the batter took | `research/notebooks/mlb/xslg_and_swing_value.ipynb` |
 
-`app_trumedia_integration.ipynb` and `Trumediadev.ipynb` load several of these rather than
+`trumedia_app_integration.ipynb` and `trumedia_report_draft.ipynb` load several of these rather than
 training them; they are the integration layer, not the training run.
 
 ## Reading the two-level split
@@ -39,6 +39,6 @@ the hitter app.
 
 ## Models without a file here
 
-`predicting_shoulder_coord` saves `shoulder_loc.joblib`, which `Pitcher_scouting_report` loads. That
+`shoulder_position` saves `shoulder_loc.joblib`, which `opposing_staff_report` loads. That
 file is not in this repo. Retraining it needs
 `pitcher_arm_angles (5).csv`, a pitcher arm-angle file that is also not in this repo.

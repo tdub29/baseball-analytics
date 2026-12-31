@@ -1,3 +1,4 @@
+from pathlib import Path
 import sys
 import subprocess
 import streamlit as st
@@ -39,9 +40,9 @@ def load_model(path):
     model._Booster = booster  # Assign the booster to the regressor
     return model
 
-best_model = load_model('models/xSLG_model.json')
-model_no_swing = load_model('models/model_no_swing.json')
-model_swing = load_model('models/model_swing.json')
+best_model = load_model('models/mlb_xslg.json')
+model_no_swing = load_model('models/mlb_take_run_value.json')
+model_swing = load_model('models/mlb_swing_run_value.json')
 
 ############################################
 # Custom Color Palette and Plot Styling
@@ -77,8 +78,7 @@ sns.set_theme(
 # Load CSV With New Column Names and Rename Accordingly
 ############################################
 # (Update file_path to your new CSV source if needed)
-file_path =  "https://raw.githubusercontent.com/tdub29/streamlit-app-1/refs/heads/main/data/raw/usd_baseball_TM_master_file.csv"
-#"https://raw.githubusercontent.com/tdub29/hitterapp/refs/heads/main/USDHITTINGYTD.csv"
+file_path = Path(__file__).resolve().parents[1] / "pitcher" / "data" / "raw" / "trackman_usd_fall_2025.csv"
 
 @st.cache_data(ttl=3600)  # refetch hourly, so new games show up without a restart
 def load_csv(path):
@@ -608,9 +608,9 @@ def plot_pitch_locations_by_hand_and_ypred(data):
         for event_type in subset['Event'].unique():
             sub_e = subset[subset['Event'] == event_type]
             marker_style = shape_map.get(event_type, 'o')
-            sc = axes[i].scatter(sub_e['Platelocside'], sub_e['Platelocheight'],
-                                 c=sub_e['decision_rv'], cmap='coolwarm', marker=marker_style,
-                                 edgecolor='black', vmin=-0.2, vmax=0.15, s=80, alpha=0.7)
+            axes[i].scatter(sub_e['Platelocside'], sub_e['Platelocheight'],
+                            c=sub_e['decision_rv'], cmap='coolwarm', marker=marker_style,
+                            edgecolor='black', vmin=-0.2, vmax=0.15, s=80, alpha=0.7)
         for zone, props in zone_definitions.items():
             axes[i].add_patch(Rectangle((props['x_range'][0], props['y_range'][0]),
                                           props['x_range'][1]-props['x_range'][0],
@@ -623,7 +623,9 @@ def plot_pitch_locations_by_hand_and_ypred(data):
         axes[i].set_ylim(0,5)
         axes[i].set_xlabel("PlateLocSide")
         axes[i].set_ylabel("PlateLocHeight")
-    cbar = fig.colorbar(sc, ax=axes.ravel().tolist())
+    # Built from the scale, not a scatter: a hitter can have no pitches from either hand.
+    scale = mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(-0.2, 0.15), cmap='coolwarm')
+    cbar = fig.colorbar(scale, ax=axes.ravel().tolist())
     cbar.set_label("decision_rv", fontsize=12)
     handles = []
     for event_name, marker_shape in shape_map.items():

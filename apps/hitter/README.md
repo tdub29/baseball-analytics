@@ -21,12 +21,12 @@ from TrackMan data. Part of [baseball-analytics](../../README.md). The staff's c
 
 | File | Predicts | Inputs |
 |---|---|---|
-| `models/xSLG_model.json` | Expected slugging on contact | Exit velocity, launch angle and their product |
-| `models/model_swing.json` | Run value if the hitter swings | Pitch location and count |
-| `models/model_no_swing.json` | Run value if the hitter takes | Pitch location and count |
+| `models/mlb_xslg.json` | Expected slugging on contact | Exit velocity, launch angle and their product |
+| `models/mlb_swing_run_value.json` | Run value if the hitter swings | Pitch location and count |
+| `models/mlb_take_run_value.json` | Run value if the hitter takes | Pitch location and count |
 
 All three are XGBoost models trained on MLB Statcast in
-[`baseballmodels.ipynb`](../../research/notebooks/mlb/baseballmodels.ipynb) and applied here to
+[`xslg_and_swing_value.ipynb`](../../research/notebooks/mlb/xslg_and_swing_value.ipynb) and applied here to
 college pitches. The files in `artifacts/` hold the league density grid used as a reference.
 
 ## Run it
@@ -41,8 +41,8 @@ streamlit run streamlit_app.py
 
 The app opens at `http://localhost:8501`. The first load can take a minute.
 
-The app downloads its default TrackMan file from GitHub. To use another export, change `file_path`
-in `streamlit_app.py`.
+The app reads USD's fall 2025 TrackMan file, `apps/pitcher/data/raw/trackman_usd_fall_2025.csv`. To use
+another export, change `file_path` in `streamlit_app.py`.
 
 ## Data columns
 

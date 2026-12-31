@@ -12,7 +12,7 @@ requests.
 python src/ncaa/pbp/fetch_multiple_ncaa_pbp.py --refresh 6536340 6536345 6536347
 ```
 
-This adds the games to `real5_pbp_baseballr_style.csv` and `real5_selected_games.csv` in `data/pbp/`,
+This adds the games to `usd_2026_pbp_working.csv` and `usd_2026_games_working.csv` in `data/pbp/`,
 then scores every game there. IDs already in those files are skipped unless you pass `--refresh`, as
 here.
 
@@ -48,4 +48,4 @@ python src/ncaa/pbp/baseballr_battle_calc.py
 ```
 
 Reads the two CSV files in `data/pbp/`, scores every game and writes
-`data/pbp/validation/real5_battle_calc_output.txt`.
+`data/pbp/validation/usd_2026_battles_working.txt`.

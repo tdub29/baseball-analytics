@@ -449,7 +449,7 @@ def build_complete_games_lookup(
 ) -> dict[int, tuple[str, str]]:
     """Build a games lookup that includes every game_pbp_id in raw."""
     path = Path(pbp_csv_path)
-    sel_path = selected_games_path or path.parent / "real5_selected_games.csv"
+    sel_path = selected_games_path or path.parent / "usd_2026_games_working.csv"
     lookup = load_games_from_csv(sel_path) if Path(sel_path).is_file() else {}
     raw_gids = set()
     if "game_pbp_id" in raw.columns:
@@ -1041,9 +1041,9 @@ def build_rows_df_and_summary_df(
 def main() -> None:
     """Load PBP CSV, run battle calc for all games, print and write output."""
     battles_dir = Path(__file__).resolve().parent
-    csv_path = DATA_DIR / "real5_pbp_baseballr_style.csv"
-    games_csv = DATA_DIR / "real5_selected_games.csv"
-    out_path = VALIDATION_DIR / "real5_battle_calc_output.txt"
+    csv_path = DATA_DIR / "usd_2026_pbp_working.csv"
+    games_csv = DATA_DIR / "usd_2026_games_working.csv"
+    out_path = VALIDATION_DIR / "usd_2026_battles_working.txt"
     if not csv_path.is_file():
         print(f"CSV not found: {csv_path}")
         return
@@ -1062,12 +1062,12 @@ def main() -> None:
     out_abs = out_path.resolve()
     print(f"Report written: {out_abs}")
 
-    # Node PDFs: season_battle_report.pdf + per-game {date}_{opponent}_{id}_Battle_report.pdf
+    # Node PDFs: season_battle_report.pdf + per-game {date}_{opponent}_{id}.pdf
     pdf_dir = battles_dir / "battle_pdf"
     mjs = pdf_dir / "generate-pdf.mjs"
     if mjs.is_file():
         out_pdf = pdf_dir / "season_battle_report.pdf"
-        pbp_csv = DATA_DIR / "real5_pbp_baseballr_style.csv"
+        pbp_csv = DATA_DIR / "usd_2026_pbp_working.csv"
         logo = pdf_dir / "sd_logo.png"
         cmd = ["node", str(mjs), str(out_path), str(out_pdf), str(pbp_csv), str(logo)]
         try:

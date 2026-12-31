@@ -32,7 +32,7 @@ Each project has its own README with the design, the files that matter and how t
 | [Pitch research notebooks](research/notebooks/) | Training for the pitch models, plus studies of arm angle, bunts, pitch mix and effective velocity | Python, scikit-learn, XGBoost, LightGBM |
 
 The [model index](models/README.md) lists the ten shipped model files and where each came from. One
-of them, `lgbm_model_2020_2023.joblib`, is Thomas Nestico's
+of them, `nestico_tjstuff_plus_mlb_2020_2023.joblib`, is Thomas Nestico's
 [tjStuff+](https://github.com/tnestico/tjstuff_plus) model.
 
 ## How the pieces connect
@@ -64,7 +64,7 @@ integration builds all of it from sample data on every pull request ([warehouse]
 **Pitch-location value.** Run value by location for right- and left-handed hitters, from the
 scouting tools built for USD coaches.
 
-![Pitch-location run value for right- and left-handed hitters](docs/images/usd-baseball-01.webp)
+![Pitch-location run value for right- and left-handed hitters](docs/images/pitch-location-run-value.webp)
 
 **How many plate appearances a stat needs.** The MLB forecasts pull each player toward the league
 average, and this study measures how quickly each rate can be trusted. For 2015 to 2022, hitter

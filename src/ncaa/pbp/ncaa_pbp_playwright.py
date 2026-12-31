@@ -11,7 +11,7 @@ Usage:
   headless automation. Omit --no-headless to try headless (may get Access Denied).
 
 Default URL: https://stats.ncaa.org/contests/6500370/play_by_play
-  Output: Baseball/pbp_ncaa_playwright_baseballr_style.csv
+  Output: Baseball/single_game_pbp.csv
 
   By default the CSV includes validation columns (inning_leadoff, is_pa, reached_base,
   runs_scored_half, event totals, batting_team_norm/pitching_team_norm, etc.) for
@@ -35,7 +35,7 @@ except ImportError:
 
 DEFAULT_URL = "https://stats.ncaa.org/contests/6500370/play_by_play"
 OUT_DIR = Path(__file__).resolve().parent
-OUT_CSV = DATA_DIR / "pbp_ncaa_playwright_baseballr_style.csv"
+OUT_CSV = DATA_DIR / "single_game_pbp.csv"
 
 BASEBALLR_COLUMNS = [
     "game_date",

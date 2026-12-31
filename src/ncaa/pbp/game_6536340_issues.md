@@ -1,4 +1,4 @@
-# Game 6536340 (USD vs Charlotte 49ers) – Where real5_pbp_baseballr_style.csv Goes Wrong
+# Game 6536340 (USD vs Charlotte 49ers) – Where usd_2026_pbp_working.csv Goes Wrong
 
 ## Summary
 
@@ -62,4 +62,4 @@ Then re-scrape or re-build the CSV for game 6536340 so the location column gets 
 **Fix (in `baseballr_description_mappings.py`):**  
 - Added NON_PA phrases: `" to dh."` and `" to p."` so lines like “Hudson, T. to dh.” and “Baker, A. to p.” are excluded from PAs.  
 - Added regex `_SUB_TO_POS_RE` for “Last, F. to &lt;pos&gt;.” (e.g. “Gonzalez, D. to ss.”).  
-- `is_non_pa()` now returns True for these substitution lines, so they get `is_pa=0` and are not treated as the first PA of the half-inning. After re-running the validation step that builds `real5_pbp_baseballr_style.csv`, line 179 (“Howard hit by pitch”) is the first PA of top 6.
+- `is_non_pa()` now returns True for these substitution lines, so they get `is_pa=0` and are not treated as the first PA of the half-inning. After re-running the validation step that builds `usd_2026_pbp_working.csv`, line 179 (“Howard hit by pitch”) is the first PA of top 6.

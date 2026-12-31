@@ -6,7 +6,7 @@ Scrape NCAA play-by-play from stats.ncaa.org — easiest path.
   python Baseball/scrape_ncaa_pbp.py "https://stats.ncaa.org/contests/6500370/play_by_play"
   python Baseball/scrape_ncaa_pbp.py 6500370 -o my_pbp.csv
 
-Output: Baseball/pbp_ncaa_playwright_baseballr_style.csv (or -o path).
+Output: Baseball/single_game_pbp.csv (or -o path).
 
 Why this approach:
 - stats.ncaa.org returns 403 for plain requests and serves an Akamai bot
@@ -36,7 +36,7 @@ from ncaa_pbp_playwright import (
 from ncaa.pbp import DATA_DIR
 
 DEFAULT_URL = "https://stats.ncaa.org/contests/6500370/play_by_play"
-DEFAULT_CSV = DATA_DIR / "pbp_ncaa_playwright_baseballr_style.csv"
+DEFAULT_CSV = DATA_DIR / "single_game_pbp.csv"
 
 
 def main() -> None:
