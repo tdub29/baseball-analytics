@@ -295,6 +295,13 @@ todays_inputs <- function(P, G, out) {
   list(plays = save_history(P, G, pa[gid %in% G$gid], out), games = G, targets = targets)
 }
 
+# One row per posted hitter. No rows, with the same columns, before any order is posted.
+posted_orders <- function(sides) {
+  full <- which(lengths(sides$order) == 9L)
+  data.table(gid = rep(sides$gid[full], each = 9L), batteam = rep(sides$club[full], each = 9L),
+             slot = rep(1:9, length(full)), id = as.integer(unlist(sides$order[full])))
+}
+
 # Listed starters and posted orders for the day. A club without a listing keeps the rotation guess and
 # one without a posted order keeps its last order against that throwing hand.
 todays_players <- function(targets, games, hitters, sp, out) {
@@ -308,8 +315,7 @@ todays_players <- function(targets, games, hitters, sp, out) {
   }
   sides <- copy(slate$sides)[, `:=`(gid = paste0("MLB", game_pk), club = canonical_club(club))]
   listed <- sides[!is.na(sp_id), .(gid, pitteam = club, sp = to_retro(sp_id, person), sp_hand = hand(sp_id, "throws"))]
-  posted <- sides[lengths(order) == 9L, .(slot = 1:9, id = unlist(order)), by = .(gid, batteam = club)]
-  posted <- posted[, .(gid, batteam, batter = to_retro(id, person), bathand = hand(id, "bats"), seq = slot, slot, sw = FALSE)]
+  posted <- posted_orders(sides)[, .(gid, batteam, batter = to_retro(id, person), bathand = hand(id, "bats"), seq = slot, slot, sw = FALSE)]
   day <- pregame_players(targets[gid %in% sides$gid], games, hitters, sp, listed)
   day$evidence[, `:=`(listed = paste(gid, pitteam) %in% listed[, paste(gid, pitteam)],
                       posted = paste(gid, batteam) %in% posted[, paste(gid, batteam)])]

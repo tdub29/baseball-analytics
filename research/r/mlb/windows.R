@@ -122,6 +122,8 @@ asof_decay <- function(events, queries, cols, h, c = 1, lambda = 0, r = 7) {
     queries$entity <- paste(queries$entity, queries$season)
     c <- 1
   }
+  events <- events[events$entity %in% queries$entity, , drop = FALSE]   # sums restart per entity, so the rest cannot matter
+  if (!nrow(events)) return(matrix(0, nrow(queries), length(cols), dimnames = list(NULL, cols)))
   lev <- unique(c(events$entity, queries$entity))
   ei  <- match(events$entity, lev); qi <- match(queries$entity, lev)
   o   <- order(ei, events$Date); events <- events[o, , drop = FALSE]; ei <- ei[o]

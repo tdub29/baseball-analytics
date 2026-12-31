@@ -66,6 +66,9 @@ slate <- read_slate(list(game(1L), game(1L), game(2L, state = "Postponed"), game
 stopifnot(slate$games$game_pk == 1L, format(slate$games$first_pitch, "%H:%M", tz = "UTC") == "17:10",
           slate$sides[side == "home", sp_id] == 7L, is.na(slate$sides[side == "away", sp_id]),
           identical(lengths(slate$sides$order), c(9L, 0L)), identical(slate$sides$club, c("AAA", "BBB")))
+sides <- slate$sides[, gid := paste0("MLB", game_pk)]
+stopifnot(identical(posted_orders(sides)$id, 1:9), all(posted_orders(sides)$batteam == "AAA"),
+          nrow(posted_orders(sides[side == "away"])) == 0L, "batteam" %in% names(posted_orders(sides[side == "away"])))
 # A season with no finished game starts on its first target date and leaves other seasons alone.
 source(file.path(src, "windows.R"))
 b <- add_season(data.table(season = 2026L, start = day, end = day + 9L), data.table(season = 2026:2027, Date = april))
