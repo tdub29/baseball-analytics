@@ -32,4 +32,19 @@ pit[gid %in% known$gid, sp_hand := "R"]
 pit[gid == "late", sp_hand := "R"]
 bat[gid == "target", batter := "replacement"]
 stopifnot(all(pregame_players(Tg, G, bat, pit)$evidence$src == "late"))
+# Posted names. The listed lefty is scratched, "opener" throws the first pitch and
+# "sub" bats early. None of that may enter. The unlisted club keeps its projection.
+base <- pregame_players(Tg, G, bat, pit)
+posted <- CJ(gid = "target", batteam = c("AA", "BB"), slot = 1:9)[, batter := paste0("start", batteam, slot)]
+listing <- data.table(gid = "target", pitteam = "AA", sp = "lefty")
+plays <- data.table(season = c(2025L, 2026L, 2026L, 2026L), batter = c("startAA1", "startAA1", "sub", "startBB2"),
+                    bathand = c("R", "L", "L", "L"), pitcher = c("lefty", "opener", "opener", "opener"),
+                    pithand = c("L", "R", "R", "R"))
+named <- name_players(Tg, base, listing, posted, plays)
+stopifnot(named$starters[pitteam == "AA", sp] == "lefty", named$starters[pitteam == "AA", sp_hand] == "L",
+          named$starters[pitteam == "BB", sp] == base$starters[pitteam == "BB", sp],
+          identical(named$evidence[order(pitteam), listed], c(TRUE, FALSE)),
+          !any(c("opener", "sub") %in% c(named$starters$sp, named$lineup$batter)),
+          setequal(named$lineup$batter, posted$batter), named$lineup[batter == "startAA1", bathand] == "L",
+          named$lineup[batter == "startBB9", bathand] == "R")
 message("Projection checks passed")

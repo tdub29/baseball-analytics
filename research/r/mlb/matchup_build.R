@@ -23,7 +23,7 @@ LINEUP_MODE <- Sys.getenv("LINEUP_MODE", "posted")   # "projected": day-ahead, f
 STARTER_MODE <- Sys.getenv("STARTER_MODE", "actual") # "rotation": starter guessed from the team's starts two days out;
                                                      # "probable": archived StatsAPI pregame probables, rotation guess where missing
 ASOF_LAG <- as.integer(Sys.getenv("ASOF_LAG", "0"))  # 1: every as-of input uses events through two days before the game
-stopifnot(STARTER_MODE %in% c("actual", "rotation", "probable"), ASOF_LAG %in% 0:1)
+stopifnot(STARTER_MODE %in% c("actual", "rotation", "probable", if (nzchar(Sys.getenv("PREGAME_DIR"))) "listed"), ASOF_LAG %in% 0:1)
 SWITCH <- Sys.getenv("SWITCH", "0") == "1"         # 1: switch hitters bat opposite each pitcher's hand (v2 counts them as right-handed)
 BB_REGIME <- Sys.getenv("BB_REGIME", "0") == "1"   # 1: batted-ball expected-outcome mix within one Retrosheet coding regime
 FORWARD <- Sys.getenv("FORWARD", "0") == "1"      # 1: add 2026 from StatsAPI; needs its own FEAT_OUT
@@ -35,7 +35,7 @@ PREGAME <- nzchar(Sys.getenv("PREGAME_DIR"))
 if (PREGAME) {
   setDTthreads(3)
   source(file.path(SRC, "pregame_inputs.R"))
-  stopifnot(FORWARD, LINEUP_MODE == "projected", STARTER_MODE == "rotation", ASOF_LAG == 1L,
+  stopifnot(FORWARD, paste(LINEUP_MODE, STARTER_MODE) %in% c("projected rotation", "opening listed"), ASOF_LAG == 1L,
             K_SET == "v2", !SWITCH, !PIT_SC, !BB_REGIME, HIT_X == 0, !nzchar(K_GRID),
             !nzchar(Sys.getenv("TAMPER_FROM")), !nzchar(Sys.getenv("TRUNCATE_FROM")))
   FEAT_OUT <- file.path(Sys.getenv("PREGAME_DIR"), "features.rds")
@@ -153,8 +153,12 @@ sp <- first[, .(sp = pitcher[1], sp_hand = pithand[1]), by = .(gid, pitteam)]   
 # 39,967 differ from the actual starter, so it is not backfilled to who started. Past games'
 # starters (sp) stay actual: they were known then.
 if (PREGAME) {
-  # Only past games can supply identities. No target participation, weather or score.
+  # Only past games or posted listings can supply identities. No later participation, weather or score.
   projected <- pregame_players(targets, G, lineup, sp)
+  if (STARTER_MODE == "listed") {                  # the projection stays only where MLB listed no starter
+    posted <- posted_players(G)
+    projected <- name_players(targets, projected, posted$starters, posted$order, P)
+  }
   sp_tgt <- projected$starters
   lineup <- projected$lineup
   fwrite(projected$evidence, file.path(Sys.getenv("PREGAME_DIR"), "projection_sources.csv"))
